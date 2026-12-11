@@ -3,121 +3,179 @@
 @section('title', 'Input Hasil')
 
 @section('content')
-<main class="page-content">
-    <div class="container-fluid">
-        <div class="page-title-box d-flex align-items-center justify-content-between">
-            <h4 class="mb-0 font-size-18">Input Hasil</h4>
-            <ol class="breadcrumb m-0">
-                <li class="breadcrumb-item"><a href="{{ route('admin-hasil.index') }}">Dashboard</a></li>
-                <li class="breadcrumb-item active">Input Hasil</li>
-            </ol>
+    <main class="page-content">
+        <!--breadcrumb-->
+        <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+            <div class="breadcrumb-title pr-3">Hasil Lomba</div>
+            <div class="pl-3">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0 p-0 bg-transparent">
+                        <li class="breadcrumb-item">
+                            <a href="{{ route('admin-dashboard') }}"><i class="mdi mdi-home-outline"></i></a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">Input Hasil</li>
+                    </ol>
+                </nav>
+            </div>
         </div>
+        <!--end breadcrumb-->
 
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-
-                    @if (session('success'))
-                        <div class="alert alert-success">{{ session('success') }}</div>
-                    @endif
-                    @if ($errors->any())
-                        <div class="alert alert-danger">
-                            @foreach ($errors->all() as $error)
-                                <div>{{ $error }}</div>
-                            @endforeach
-                        </div>
-                    @endif
-
-                    <form method="GET" action="{{ route('admin-hasil.index') }}" class="mb-3">
-                        <select name="kategori" class="form-control w-auto" onchange="this.form.submit()">
+        <h6 class="mb-0 text-uppercase">Input Hasil Lomba</h6>
+        <hr/>
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-end align-items-center flex-wrap mb-3">
+                    <form method="GET" action="{{ route('admin-hasil.index') }}" class="form-inline">
+                        <label class="mr-2">Kategori:</label>
+                        <select name="kategori" class="form-control" onchange="this.form.submit()">
                             <option value="">Semua Kategori</option>
                             @foreach ($kategoriList as $k)
-                                <option value="{{ $k->id }}" @selected(request('kategori') == $k->id)>
-                                    {{ $k->event->nama ?? '-' }} - {{ $k->nama }}
+                                <option value="{{ $k->id }}" {{ request('kategori') == $k->id ? 'selected' : '' }}>
+                                    {{ strtoupper($k->event->title ?? '-') }} - {{ $k->nama }}
                                 </option>
                             @endforeach
                         </select>
                     </form>
+                </div>
 
-                    <div class="table-responsive">
-                        <table id="tabel-hasil" class="table table-bordered w-100">
-                            <thead>
+                <div class="table-responsive">
+                    <table id="tabel-hasil" class="table table-striped table-bordered" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Nomor Dada</th>
+                                <th>Nama</th>
+                                <th>Kategori</th>
+                                <th>Waktu Tempuh (JJ:MM:DT)</th>
+                                <th>Status</th>
+                                <th>Catatan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($pendaftaran as $p)
+                                @php($h = $p->hasil)
                                 <tr>
-                                    <th>Nomor Dada</th>
-                                    <th>Nama</th>
-                                    <th>Kategori</th>
-                                    <th>Waktu Tempuh (JJ:MM:DD)</th>
-                                    <th>Status</th>
-                                    <th>Catatan</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($pendaftaran as $p)
-                                    @php($h = $p->hasil)
-                                    <tr>
-                                        <td>
-                                            <b>{{ $p->nomor_dada }}</b>
-                                            <form id="form-{{ $p->id }}" method="POST" action="{{ route('admin-hasil.store') }}">
+                                    <td>
+                                        <b>{{ $p->nomor_dada }}</b>
+                                        <form id="form-{{ $p->id }}" method="POST" action="{{ route('admin-hasil.store') }}">
+                                            @csrf
+                                            <input type="hidden" name="pendaftaran_id" value="{{ $p->id }}">
+                                        </form>
+                                    </td>
+                                    <td>{{ strtoupper($p->peserta->nama ?? '-') }}</td>
+                                    <td>{{ strtoupper($p->kategori->nama ?? '-') }}</td>
+                                    <td>
+                                        <input type="text" name="waktu" form="form-{{ $p->id }}"
+                                            class="form-control" placeholder="01:05:30" maxlength="9" style="width:120px"
+                                            value="{{ $h && $h->waktu_tempuh_detik !== null ? $h->waktu_format : '' }}">
+                                    </td>
+                                    <td>
+                                        <select name="status" form="form-{{ $p->id }}" class="form-control" style="width:200px">
+                                            @foreach (\App\Models\HasilLomba::STATUS as $kode => $label)
+                                                <option value="{{ $kode }}" {{ ($h->status ?? 'finish') === $kode ? 'selected' : '' }}>{{ $label }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="text" name="catatan" form="form-{{ $p->id }}"
+                                            class="form-control" maxlength="255" value="{{ $h->catatan ?? '' }}">
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <button type="submit" form="form-{{ $p->id }}" class="btn btn-sm btn-success">SIMPAN</button>
+                                        @if ($h)
+                                            <form action="{{ route('admin-hasil.destroy', $h->id) }}" method="POST"
+                                                id="delete-form-{{ $h->id }}" class="d-inline">
                                                 @csrf
-                                                <input type="hidden" name="pendaftaran_id" value="{{ $p->id }}">
+                                                @method('DELETE')
+                                                <button type="button" class="btn btn-sm btn-danger"
+                                                    onclick="confirmDelete({{ $h->id }}, '{{ $p->nomor_dada }}')">KOSONGKAN</button>
                                             </form>
-                                        </td>
-                                        <td>{{ $p->peserta->nama ?? '-' }}</td>
-                                        <td>{{ $p->kategori->nama ?? '-' }}</td>
-                                        <td>
-                                            <input type="text" name="waktu" form="form-{{ $p->id }}"
-                                                class="form-control" placeholder="01:05:30" maxlength="9" style="width:120px"
-                                                value="{{ $h && $h->waktu_tempuh_detik !== null ? $h->waktu_format : '' }}">
-                                        </td>
-                                        <td>
-                                            <select name="status" form="form-{{ $p->id }}" class="form-control" style="width:200px">
-                                                @foreach (\App\Models\HasilLomba::STATUS as $kode => $label)
-                                                    <option value="{{ $kode }}" @selected(($h->status ?? 'finish') === $kode)>{{ $label }}</option>
-                                                @endforeach
-                                            </select>
-                                        </td>
-                                        <td>
-                                            <input type="text" name="catatan" form="form-{{ $p->id }}"
-                                                class="form-control" maxlength="255" value="{{ $h->catatan ?? '' }}">
-                                        </td>
-                                        <td>
-                                            <button type="submit" form="form-{{ $p->id }}" class="btn btn-sm btn-success">SIMPAN</button>
-                                            @if ($h)
-                                                <form method="POST" action="{{ route('admin-hasil.destroy', $h) }}" class="d-inline"
-                                                    onsubmit="return confirm('Kosongkan hasil nomor dada {{ $p->nomor_dada }}?')">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger">KOSONGKAN</button>
-                                                </form>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                {{-- dibiarkan kosong: DataTables menampilkan pesan data kosong --}}
+                            @endforelse
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th>Nomor Dada</th>
+                                <th>Nama</th>
+                                <th>Kategori</th>
+                                <th>Waktu Tempuh (JJ:MM:DT)</th>
+                                <th>Status</th>
+                                <th>Catatan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <script>
-        $(function () {
+        window.addEventListener('load', function () {
             $('#tabel-hasil').DataTable({
                 pageLength: 25,
                 ordering: false,
+                stateSave: true,
                 language: {
-                    lengthMenu: 'Tampilkan _MENU_ data',
                     search: 'Cari:',
+                    lengthMenu: 'Tampilkan _MENU_ data',
                     info: 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
                     infoEmpty: 'Tidak ada data',
+                    emptyTable: 'Belum ada peserta yang lunas dan bernomor dada',
                     zeroRecords: 'Data tidak ditemukan',
                     paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
                 }
             });
+
+            @if (session('success'))
+                const pesan = @json(session('success'));
+                const perhatian = pesan.includes('Perhatian');
+
+                Swal.fire({
+                    icon: perhatian ? 'warning' : 'success',
+                    title: perhatian ? 'TERSIMPAN' : 'BERHASIL',
+                    text: pesan,
+                    showConfirmButton: perhatian,
+                    timer: perhatian ? undefined : 2000,
+                });
+            @elseif (session('error'))
+                Swal.fire({
+                    icon: "error",
+                    title: "GAGAL!!!",
+                    text: "{{ session('error') }}",
+                    showConfirmButton: false,
+                    timer: 2000,
+                });
+            @elseif ($errors->any())
+                Swal.fire({
+                    icon: "error",
+                    title: "GAGAL!!!",
+                    text: @json($errors->first()),
+                    showConfirmButton: false,
+                    timer: 2500,
+                });
+            @endif
         });
+    </script>
+
+    <script>
+        function confirmDelete(hasilId, nomorDada) {
+            Swal.fire({
+                title: 'Apakah Anda yakin?',
+                text: 'Hasil nomor dada ' + nomorDada + ' akan dihapus dan bisa diinput ulang.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Saya Yakin!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('delete-form-' + hasilId).submit();
+                }
+            });
+        }
     </script>
 @endsection

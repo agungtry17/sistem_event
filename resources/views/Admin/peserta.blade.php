@@ -3,15 +3,24 @@
 
 @section('content')
 <main class="page-content">
-    <div class="container-fluid">
-        <div class="page-title-box d-flex align-items-center justify-content-between">
-            <h4 class="font-size-18">DATA PESERTA</h4>
-            <ol class="breadcrumb m-0">
-                <li class="breadcrumb-item"><a href="{{ route('admin-dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item active">Data Peserta</li>
-            </ol>
+        <!--breadcrumb-->
+        <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+            <div class="breadcrumb-title pr-3">Pendaftaran</div>
+            <div class="pl-3">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0 p-0 bg-transparent">
+                        <li class="breadcrumb-item">
+                            <a href="{{ route('admin-dashboard') }}"><i class="mdi mdi-home-outline"></i></a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">Data Peserta</li>
+                    </ol>
+                </nav>
+            </div>
         </div>
+        <!--end breadcrumb-->
 
+        <h6 class="mb-0 text-uppercase">Data Peserta</h6>
+        <hr/>
         <div class="card">
             <div class="card-body">
                 <a href="{{ route('admin-peserta.create') }}" class="btn btn-success mb-3">Tambah Peserta</a>

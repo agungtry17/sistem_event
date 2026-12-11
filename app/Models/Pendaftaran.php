@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 
 class Pendaftaran extends Model
@@ -13,11 +14,20 @@ class Pendaftaran extends Model
 
     protected $table = 'pendaftaran';
     protected $fillable = [
-        'peserta_id', 
-        'kategori_id', 
-        'nomor_dada', 
-        'status_bayar', 
-        'status_racepack'
+        'peserta_id',
+        'kategori_id',
+        'nomor_dada',
+        'status_bayar',
+        'status_racepack',
+        'racepack_diambil_at',
+        'racepack_pengambil',
+        'kode_checkin',
+        'checkin_at',
+    ];
+
+    protected $casts = [
+        'racepack_diambil_at' => 'datetime',
+        'checkin_at' => 'datetime',
     ];
 
     public function berikanNomorDada(): void
@@ -41,6 +51,19 @@ class Pendaftaran extends Model
 
             $this->nomor_dada = $terbesar ? max($terbesar + 1, $mulai) : $mulai;
             $this->save();
+        });
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function ($pendaftaran) {
+            if (empty($pendaftaran->kode_checkin)) {
+                do {
+                    $kode = strtoupper(Str::random(10));
+                } while (static::withTrashed()->where('kode_checkin', $kode)->exists());
+
+                $pendaftaran->kode_checkin = $kode;
+            }
         });
     }
 

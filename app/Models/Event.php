@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+use App\Models\KategoriLomba;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,4 +28,9 @@ class Event extends Model
         'end_date' => 'datetime',
         'is_featured' => 'boolean',
     ];
+
+    public function kategori()
+    {
+        return $this->hasMany(KategoriLomba::class, 'event_id');
+    }
 }

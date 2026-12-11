@@ -1,4 +1,4 @@
-@extends('admin.layouts.app')
+@extends('Admin.layouts.app')
 
 @section('title', 'Kategori Lomba')
 
@@ -13,14 +13,14 @@
                         <li class="breadcrumb-item">
                             <a href="{{ route('admin-dashboard') }}"><i class="mdi mdi-home-outline"></i></a>
                         </li>
-                        <li class="breadcrumb-item active" aria-current="page">Kategori Lomba</li>
+                        <li class="breadcrumb-item active" aria-current="page">Daftar Kategori Lomba</li>
                     </ol>
                 </nav>
             </div>
         </div>
         <!--end breadcrumb-->
 
-        <h6 class="mb-0 text-uppercase">Kategori Lomba</h6>
+        <h6 class="mb-0 text-uppercase">Daftar Kategori Lomba</h6>
         <hr/>
         <div class="card">
             <div class="card-body">
@@ -57,11 +57,11 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($kategori as $item)
+                            @forelse ($kategori as $item)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ strtoupper($item->event?->title) }}</td>
-                                    <td>{{ $item->nama }}</td>
+                                    <td>{{ strtoupper($item->nama) }}</td>
                                     <td>{{ rtrim(rtrim(number_format($item->jarak_km, 2, ',', '.'), '0'), ',') }} K</td>
                                     <td>{{ $item->biaya_rupiah }}</td>
                                     <td>{{ number_format($item->kuota, 0, ',', '.') }}</td>
@@ -75,16 +75,18 @@
                                         @endif
                                     </td>
                                     <td class="text-nowrap">
-                                        <form action="{{ route('admin-kategori.destroy', $item->id) }}" method="POST" class="form-delete">
+                                        <form action="{{ route('admin-kategori.destroy', $item->id) }}" method="POST" id="delete-form-{{ $item->id }}">
                                             <a href="{{ route('admin-kategori.show', $item->id) }}" class="btn btn-sm btn-primary">LIHAT</a>
                                             <a href="{{ route('admin-kategori.edit', $item->id) }}" class="btn btn-sm btn-warning">UBAH</a>
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger">HAPUS</button>
+                                            <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete({{ $item->id }})">HAPUS</button>
                                         </form>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                {{-- dibiarkan kosong: DataTables menampilkan "Data masih kosong" --}}
+                            @endforelse
                         </tbody>
                         <tfoot>
                             <tr>
@@ -119,23 +121,6 @@
                 }
             });
 
-            // konfirmasi sebelum hapus
-            $('.form-delete').on('submit', function (e) {
-                e.preventDefault();
-                const form = this;
-                Swal.fire({
-                    title: 'Hapus kategori ini?',
-                    text: 'Data yang dihapus tidak bisa dikembalikan.',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Ya, hapus',
-                    cancelButtonText: 'Batal'
-                }).then((result) => {
-                    if (result.isConfirmed) form.submit();
-                });
-            });
-
-            // notifikasi dari session
             @if (session('success'))
                 Swal.fire({
                     icon: "success",
@@ -154,5 +139,22 @@
                 });
             @endif
         });
+    </script>
+
+    <script>
+        function confirmDelete(kategoriId) {
+            Swal.fire({
+                title: 'Apakah Anda yakin?',
+                text: "Data yang dihapus tidak dapat dikembalikan!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Saya Yakin!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('delete-form-' + kategoriId).submit();
+                }
+            });
+        }
     </script>
 @endsection

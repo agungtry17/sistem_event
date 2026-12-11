@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\HasilLomba;
 use App\Models\KategoriLomba;
 use App\Models\Pendaftaran;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class HasilController extends Controller
@@ -24,31 +25,39 @@ class HasilController extends Controller
         return view('Admin.hasil', compact('kategoriList', 'pendaftaran'));
     }
 
-    public function store(Request $request)
+    // simpan = tambah atau ubah hasil (satu hasil per pendaftaran)
+    public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
+        $request->validate([
             'pendaftaran_id' => 'required|exists:pendaftaran,id',
             'status'         => 'required|in:finish,dnf,dns,dsq',
             'waktu'          => ['nullable', 'required_if:status,finish', 'regex:/^\d{1,3}:[0-5]\d:[0-5]\d$/'],
             'catatan'        => 'nullable|string|max:255',
         ], [
             'waktu.required_if' => 'Waktu tempuh wajib diisi untuk status Finish.',
-            'waktu.regex'       => 'Format waktu harus JJ:MM:DD, contoh 01:05:30.',
+            'waktu.regex'       => 'Format waktu harus JJ:MM:DT (jam:menit:detik), contoh 01:05:30.',
         ]);
 
-        $pendaftaran = Pendaftaran::findOrFail($data['pendaftaran_id']);
+        $pendaftaran = Pendaftaran::with('kategori')->findOrFail($request->pendaftaran_id);
 
+        // hanya peserta lunas dan bernomor dada
         if ($pendaftaran->status_bayar !== 'lunas' || empty($pendaftaran->nomor_dada)) {
-            return back()->withErrors(['waktu' => 'Hasil hanya bisa diinput untuk peserta yang sudah lunas dan bernomor dada.']);
+            return back()->withInput()->withErrors([
+                'waktu' => 'Hasil hanya bisa diinput untuk peserta yang sudah lunas dan bernomor dada.',
+            ]);
         }
 
+        // waktu hanya dipakai untuk status finish
         $detik = null;
-        if ($data['status'] === 'finish') {
-            [$j, $m, $d] = array_map('intval', explode(':', $data['waktu']));
+
+        if ($request->status === 'finish') {
+            [$j, $m, $d] = array_map('intval', explode(':', $request->waktu));
             $detik = $j * 3600 + $m * 60 + $d;
 
             if ($detik <= 0) {
-                return back()->withErrors(['waktu' => 'Waktu tempuh harus lebih dari 00:00:00.'])->withInput();
+                return back()->withInput()->withErrors([
+                    'waktu' => 'Waktu tempuh harus lebih dari 00:00:00.',
+                ]);
             }
         }
 
@@ -56,18 +65,35 @@ class HasilController extends Controller
             ['pendaftaran_id' => $pendaftaran->id],
             [
                 'waktu_tempuh_detik' => $detik,
-                'status'             => $data['status'],
-                'catatan'            => $data['catatan'] ?? null,
+                'status'             => $request->status,
+                'catatan'            => $request->catatan,
             ]
         );
 
-        return back()->with('success', 'Hasil nomor dada ' . $pendaftaran->nomor_dada . ' disimpan.');
+        $pesan = 'Hasil nomor dada ' . $pendaftaran->nomor_dada . ' berhasil disimpan.';
+
+        // catatan tambahan, tidak menggagalkan penyimpanan
+        if ($request->status === 'finish') {
+            $batas = $pendaftaran->kategori?->batas_waktu_menit;
+
+            if ($batas && $detik > $batas * 60) {
+                $pesan .= ' Perhatian: waktu melebihi batas waktu tempuh kategori (' . $pendaftaran->kategori->batas_waktu . ').';
+            }
+
+            if (! $pendaftaran->checkin_at) {
+                $pesan .= ' Perhatian: peserta ini belum tercatat check-in.';
+            }
+        }
+
+        return back()->with(['success' => $pesan]);
     }
 
-    public function destroy(HasilLomba $hasil)
+    public function destroy(string $id): RedirectResponse
     {
+        $hasil = HasilLomba::findOrFail($id);
+
         $hasil->delete();
 
-        return back()->with('success', 'Hasil dikosongkan.');
+        return back()->with(['success' => 'Hasil berhasil dikosongkan.']);
     }
 }

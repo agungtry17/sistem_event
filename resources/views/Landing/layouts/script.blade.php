@@ -17,3 +17,4 @@
 		<script src="{{ asset('landing/js/isotope.pkgd.min.js') }}"></script>
         <script src="{{ asset('landing/js/imagesloaded.pkgd.min.js') }}"></script>
         <script src="{{ asset('landing/js/main.js') }}"></script>
+        

@@ -3,15 +3,24 @@
 
 @section('content')
 <main class="page-content">
-    <div class="container-fluid">
-        <div class="page-title-box d-flex align-items-center justify-content-between">
-            <h4 class="font-size-18">VERIFIKASI PEMBAYARAN</h4>
-            <ol class="breadcrumb m-0">
-                <li class="breadcrumb-item"><a href="{{ route('admin-dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item active">Verifikasi Pembayaran</li>
-            </ol>
+        <!--breadcrumb-->
+        <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+            <div class="breadcrumb-title pr-3">Pendaftaran</div>
+            <div class="pl-3">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0 p-0 bg-transparent">
+                        <li class="breadcrumb-item">
+                            <a href="{{ route('admin-dashboard') }}"><i class="mdi mdi-home-outline"></i></a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">Verifikasi Pembayaran</li>
+                    </ol>
+                </nav>
+            </div>
         </div>
+        <!--end breadcrumb-->
 
+        <h6 class="mb-0 text-uppercase">Verifikasi Pembayaran</h6>
+        <hr/>
         <div class="card">
             <div class="card-body">
                 <a href="{{ route('admin-pembayaran.create') }}" class="btn btn-success mb-3">Catat Pembayaran</a>
