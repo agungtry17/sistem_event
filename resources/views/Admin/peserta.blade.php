@@ -1,8 +1,9 @@
-@extends('admin.layouts.app')
+@extends('Admin.layouts.app')
+
 @section('title', 'Data Peserta')
 
 @section('content')
-<main class="page-content">
+    <main class="page-content">
         <!--breadcrumb-->
         <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
             <div class="breadcrumb-title pr-3">Pendaftaran</div>
@@ -19,14 +20,14 @@
         </div>
         <!--end breadcrumb-->
 
-        <h6 class="mb-0 text-uppercase">Data Peserta</h6>
+        <h6 class="mb-0 text-uppercase">Daftar Peserta</h6>
         <hr/>
         <div class="card">
             <div class="card-body">
-                <a href="{{ route('admin-peserta.create') }}" class="btn btn-success mb-3">Tambah Peserta</a>
+                <a href="{{ route('admin-peserta.create') }}" class="btn btn-md btn-success mb-3">Tambah Peserta</a>
 
                 <div class="table-responsive">
-                    <table id="example" class="table table-bordered table-hover" style="width:100%">
+                    <table id="example" class="table table-striped table-bordered" style="width:100%">
                         <thead>
                             <tr>
                                 <th>No</th>
@@ -41,76 +42,88 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($daftarPendaftaran as $p)
-                            <tr>
-                                <td>{{ $loop->iteration }}</td>
-                                <td>{{ $p->peserta->nama }}</td>
-                                <td>{{ $p->peserta->nik }}</td>
-                                <td>{{ $p->kategori->event->title ?? '-' }}</td>
-                                <td>{{ $p->kategori->nama }}</td>
-                                <td>{{ $p->nomor_dada ?? '-' }}</td>
-                                <td>
-                                    @php $warna = ['menunggu' => 'warning', 'lunas' => 'success', 'batal' => 'danger'][$p->status_bayar]; @endphp
-                                    <span class="badge badge-{{ $warna }}">{{ ucfirst($p->status_bayar) }}</span>
-                                </td>
-                                <td>
-                                    <span class="badge badge-{{ $p->status_racepack == 'sudah' ? 'success' : 'secondary' }}">
-                                        {{ ucfirst($p->status_racepack) }}
-                                    </span>
-                                </td>
-                                <td class="text-nowrap" style="width:1%">
-                                    <form action="{{ route('admin-peserta.destroy', $p->id) }}" method="POST" class="form-hapus d-inline-flex">
-                                        @csrf
-                                        @method('DELETE')
-                                        <a href="{{ route('admin-peserta.show', $p->id) }}" class="btn btn-sm btn-primary mr-1">LIHAT</a>
-                                        <a href="{{ route('admin-peserta.edit', $p->id) }}" class="btn btn-sm btn-warning mr-1">UBAH</a>
-                                        <button type="submit" class="btn btn-sm btn-danger">HAPUS</button>
-                                    </form>
-                                </td>
-                            </tr>
-                            @endforeach
+                            @forelse ($daftarPendaftaran as $p)
+                                @php
+                                    $nik   = $p->peserta->nik ?? '';
+                                    $warna = ['menunggu' => 'warning', 'lunas' => 'success', 'batal' => 'danger'][$p->status_bayar] ?? 'secondary';
+                                @endphp
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ strtoupper($p->peserta->nama ?? '-') }}</td>
+                                    <td>
+                                        {{-- NIK lengkap disembunyikan agar tetap bisa dicari lewat kotak Cari --}}
+                                        <span class="d-none">{{ $nik }}</span>{{ $nik ? \Illuminate\Support\Str::mask($nik, '•', 4, 8) : '-' }}
+                                    </td>
+                                    <td>{{ strtoupper($p->kategori->event->title ?? '-') }}</td>
+                                    <td>{{ strtoupper($p->kategori->nama ?? '-') }}</td>
+                                    <td>{{ $p->nomor_dada ?? '-' }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ $warna }}">{{ ucfirst($p->status_bayar) }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ $p->status_racepack === 'sudah' ? 'success' : 'secondary' }}">
+                                            {{ ucfirst($p->status_racepack) }}
+                                        </span>
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <a href="{{ route('admin-peserta.show', $p->id) }}" class="btn btn-sm btn-primary">LIHAT</a>
+                                        <a href="{{ route('admin-peserta.edit', $p->id) }}" class="btn btn-sm btn-warning">UBAH</a>
+                                    </td>
+                                </tr>
+                            @empty
+                                {{-- dibiarkan kosong: DataTables menampilkan "Belum ada data" --}}
+                            @endforelse
                         </tbody>
+                        <tfoot>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama</th>
+                                <th>NIK</th>
+                                <th>Event</th>
+                                <th>Kategori</th>
+                                <th>Nomor Dada</th>
+                                <th>Pembayaran</th>
+                                <th>Race Pack</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>
         </div>
-    </div>
-</main>
+    </main>
 
-<script>
-window.addEventListener('load', function () {
-    $('#example').DataTable({
-        language: {
-            search: 'Cari:',
-            lengthMenu: 'Tampilkan _MENU_ data',
-            info: 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
-            infoEmpty: 'Tidak ada data',
-            zeroRecords: 'Data tidak ditemukan',
-            emptyTable: 'Belum ada data',
-            paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
-        }
-    });
+    <script>
+        window.addEventListener('load', function () {
+            $('#example').DataTable({
+                language: {
+                    search: 'Cari:',
+                    lengthMenu: 'Tampilkan _MENU_ data',
+                    info: 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
+                    infoEmpty: 'Tidak ada data',
+                    emptyTable: 'Belum ada data',
+                    zeroRecords: 'Data tidak ditemukan',
+                    paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+                }
+            });
 
-    // delegasi event, supaya tombol di halaman lain DataTables ikut berfungsi
-    $(document).on('submit', '.form-hapus', function (e) {
-        e.preventDefault();
-        var form = this;
-        Swal.fire({
-            title: 'Hapus pendaftaran ini?',
-            text: 'Data diri peserta tetap tersimpan.',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Ya, hapus',
-            cancelButtonText: 'Batal'
-        }).then(function (r) { if (r.isConfirmed) form.submit(); });
-    });
-
-    @if (session('success'))
-        Swal.fire('Berhasil', @json(session('success')), 'success');
-    @endif
-    @if (session('error'))
-        Swal.fire('Gagal', @json(session('error')), 'error');
-    @endif
-});
-</script>
+            @if (session('success'))
+                Swal.fire({
+                    icon: "success",
+                    title: "BERHASIL",
+                    text: @json(session('success')),
+                    showConfirmButton: false,
+                    timer: 2000,
+                });
+            @elseif (session('error'))
+                Swal.fire({
+                    icon: "error",
+                    title: "GAGAL!!!",
+                    text: @json(session('error')),
+                    showConfirmButton: false,
+                    timer: 2000,
+                });
+            @endif
+        });
+    </script>
 @endsection
