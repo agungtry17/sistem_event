@@ -42,30 +42,47 @@ class RacepackController extends Controller
             'pengambil.required' => 'Nama pengambil wajib diisi.',
         ]);
 
-        if ($pendaftaran->status_bayar !== 'lunas' || empty($pendaftaran->nomor_dada)) {
-            return back()->withErrors(['pengambil' => 'Race pack hanya bisa diserahkan untuk peserta yang sudah lunas dan bernomor dada.']);
-        }
+        try {
+            DB::transaction(function () use ($pendaftaran, $data) {
+                // muat ulang dengan lock, data dari route binding bisa sudah usang
+                $p = Pendaftaran::lockForUpdate()->findOrFail($pendaftaran->id);
 
-        if ($pendaftaran->status_racepack === 'sudah') {
-            return back()->withErrors(['pengambil' => 'Race pack nomor dada ' . $pendaftaran->nomor_dada . ' sudah diserahkan.']);
-        }
+                if ($p->status_bayar !== 'lunas' || empty($p->nomor_dada)) {
+                    throw new \RuntimeException('Race pack hanya bisa diserahkan untuk peserta yang sudah lunas dan bernomor dada.');
+                }
 
-        $pendaftaran->update([
-            'status_racepack'     => 'sudah',
-            'racepack_diambil_at' => now(),
-            'racepack_pengambil'  => $data['pengambil'],
-        ]);
+                if ($p->status_racepack === 'sudah') {
+                    throw new \RuntimeException('Race pack nomor dada ' . $p->nomor_dada . ' sudah diserahkan.');
+                }
+
+                $p->update([
+                    'status_racepack'     => 'sudah',
+                    'racepack_diambil_at' => now(),
+                    'racepack_pengambil'  => $data['pengambil'],
+                ]);
+            });
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['pengambil' => $e->getMessage()]);
+        }
 
         return back()->with('success', 'Race pack nomor dada ' . $pendaftaran->nomor_dada . ' diserahkan.');
     }
 
     public function batalkan(Pendaftaran $pendaftaran)
     {
-        $pendaftaran->update([
-            'status_racepack'     => 'belum',
-            'racepack_diambil_at' => null,
-            'racepack_pengambil'  => null,
-        ]);
+        DB::transaction(function () use ($pendaftaran) {
+            $p = Pendaftaran::lockForUpdate()->findOrFail($pendaftaran->id);
+
+            if ($p->status_racepack !== 'sudah') {
+                return;
+            }
+
+            $p->update([
+                'status_racepack'     => 'belum',
+                'racepack_diambil_at' => null,
+                'racepack_pengambil'  => null,
+            ]);
+        });
 
         return back()->with('success', 'Penyerahan nomor dada ' . $pendaftaran->nomor_dada . ' dibatalkan.');
     }

@@ -32,17 +32,20 @@ class Pendaftaran extends Model
 
     public function berikanNomorDada(): void
     {
-        if ($this->nomor_dada) {
-            return; // sudah punya nomor, jangan diganti
-        }
-
         DB::transaction(function () {
-            // kunci baris kategori agar dua verifikasi tidak mendapat nomor sama
             $kategori = KategoriLomba::lockForUpdate()->findOrFail($this->kategori_id);
+
+            // cek ulang setelah lock, data di memori bisa sudah usang
+            $terkini = static::withTrashed()->lockForUpdate()->find($this->id);
+            if ($terkini->nomor_dada) {
+                $this->nomor_dada = $terkini->nomor_dada;
+                return;
+            }
 
             $terbesar = static::withTrashed()
                 ->where('kategori_id', $kategori->id)
                 ->whereNotNull('nomor_dada')
+                ->lockForUpdate()               
                 ->pluck('nomor_dada')
                 ->map(fn ($n) => (int) $n)
                 ->max();
