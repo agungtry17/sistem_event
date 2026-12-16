@@ -14,7 +14,7 @@
         <div class="slider-shape ss-four layer" data-depth="0.60"><img src="{{ asset('landing/img/shape/slider_shape04.png') }}" alt="shape"></div>
         <div class="slider-shape ss-five layer" data-depth="0.20"><img src="{{ asset('landing/img/shape/slider_shape05.png') }}" alt="shape"></div>
         <div class="slider-shape ss-six layer" data-depth="0.15"><img src="{{ asset('landing/img/shape/slider_shape06.png') }}" alt="shape"></div>
-        <div class="slider-shape ss-eight layer" data-depth="0.50"><img src="{{ asset('landing/img/man_header.png') }}" alt="shape"></div>
+        <div class="slider-shape ss-eight layer" data-depth="0.50"><img src="{{ asset('landing/img/man_header1.png') }}" alt="shape"></div>
 
         <div class="slider-active">
             <div class="single-slider">
@@ -95,7 +95,7 @@
                     <div class="about-content s-about-content pl-30">
                         <div class="about-title second-atitle">
                             <div class="text-outline wow fadeInUp animated" data-animation="fadeInUp animated" data-delay=".2s">
-                                <span>Lari</span>
+                                <span>RUN</span>
                             </div>
                             <span class="wow fadeInUp animated" data-animation="fadeInUp animated" data-delay=".3s">Tentang Event</span>
                             <h2 class="wow fadeInUp animated" data-animation="fadeInUp animated" data-delay=".4s">Kenapa Harus Ikut?</h2>
@@ -103,7 +103,7 @@
                         <div class="wow fadeInDown animated" data-animation="fadeInUp animated" data-delay=".2s">
                             <p>{!! nl2br(e(\Illuminate\Support\Str::limit(strip_tags($featured->description), 500))) !!}</p>
                             <a href="{{ url('/event/' . $featured->slug) }}" class="btn mt-20">
-                                <i class="far fa-ticket-alt"></i> Daftar Sekarang
+                                <i class="fas fa-ticket"></i> Daftar Sekarang
                             </a>
                         </div>
                     </div>
@@ -193,7 +193,7 @@
                             <h2>{{ strtoupper($e->title) }}</h2>
                             <p>{{ \Illuminate\Support\Str::limit(strip_tags($e->description), 220) }}</p>
                             <a href="{{ url('/event/' . $e->slug) }}" class="btn mt-20 mr-10">
-                                <i class="far fa-ticket-alt"></i> Daftar
+                                <i class="fas fa-ticket"></i> Daftar
                             </a>
                             <a href="{{ url('/event/' . $e->slug) }}" class="btn mt-20">Selengkapnya</a>
                         </div>
@@ -238,8 +238,8 @@
                             <div class="pricing-head">
                                 <h4>{{ $k->nama }}</h4>
                                 <div class="price-count mb-30">
-                                    @if ($k->harga > 0)
-                                        <h2><small>Rp</small>{{ number_format($k->harga, 0, ',', '.') }}</h2>
+                                    @if ($k->biaya > 0)
+                                        <h2 style="font-size: 55px;"><small>Rp</small>{{ number_format($k->biaya, 0, ',', '.') }}</h2>
                                     @else
                                         <h2>Gratis</h2>
                                     @endif
@@ -254,7 +254,7 @@
                                         <a href="#" class="btn disabled" aria-disabled="true">Kuota Penuh</a>
                                     @else
                                         <a href="{{ url('/event/' . $featured->slug) }}" class="btn">
-                                            <i class="far fa-ticket-alt"></i> Daftar
+                                            <i class="fas fa-ticket"></i> Daftar
                                         </a>
                                     @endif
                                 </div>

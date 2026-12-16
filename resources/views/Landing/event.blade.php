@@ -38,7 +38,7 @@
                         <div class="bsingle__post mb-50">
                             @if ($event->banner)
                                 <div class="bsingle__post-thumb">
-                                    <img src="{{ asset('storage/' . $event->banner) }}" alt="{{ $event->title }}">
+                                    <img src="{{ asset('storage/eventbanner/' . $event->banner) }}" alt="{{ $event->title }}">
                                 </div>
                             @endif
                             <div class="bsingle__content">

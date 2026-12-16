@@ -13,6 +13,7 @@
         <link rel="stylesheet" href="{{ asset('landing/css/animate.min.css') }}">
         <link rel="stylesheet" href="{{ asset('landing/css/magnific-popup.css') }}">
         <link rel="stylesheet" href="{{ asset('landing/fontawesome/css/all.min.css') }}">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
         <link rel="stylesheet" href="{{ asset('landing/css/dripicons.css') }}">
         <link rel="stylesheet" href="{{ asset('landing/css/slick.css') }}">
         <link rel="stylesheet" href="{{ asset('landing/css/default.css') }}">

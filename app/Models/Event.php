@@ -33,4 +33,9 @@ class Event extends Model
     {
         return $this->hasMany(KategoriLomba::class, 'event_id');
     }
+
+    public function rundowns()
+    {
+        return $this->hasMany(Rundown::class, 'event_id');
+    }
 }

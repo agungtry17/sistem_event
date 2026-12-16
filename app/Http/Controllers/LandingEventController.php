@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Models\HasilLomba;
 use Illuminate\Http\Request;
 
 class LandingEventController extends Controller
@@ -29,6 +30,21 @@ class LandingEventController extends Controller
             ->orderBy('jarak_km')
             ->get();
 
-        return view('landing.eventshow', compact('event', 'kategoriList'));
+        $hasilLists = [];
+        foreach ($kategoriList as $kategori) {
+            $hasilLists[$kategori->id] = HasilLomba::whereHas('pendaftaran.kategori', function ($q) use ($event) {
+                $q->where('event_id', $event->id);
+            })
+            ->whereHas('pendaftaran', function ($q) use ($kategori) {
+                $q->where('kategori_id', $kategori->id);
+            })
+            ->whereIn('status', ['finish', 'dnf', 'dns', 'dsq'])
+            ->with(['pendaftaran.peserta', 'pendaftaran.kategori'])
+            ->orderBy('waktu_tempuh_detik', 'asc')
+            ->paginate(100)
+            ->appends(['tab' => 'hasil', 'kategori' => $kategori->id]);
+        }
+
+        return view('landing.eventshow', compact('event', 'kategoriList', 'hasilLists'));
     }
 }

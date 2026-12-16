@@ -1,4 +1,4 @@
-        <footer class="footer-bg footer-p" style="background-image:url({{ asset('landing/img/footer_bg_img.jpg') }});background-size: cover;">
+        <footer class="footer-bg footer-p " style="background-image:url({{ asset('landing/img/footer_bg_img.jpg') }});background-size: cover;">
           
             <div class="footer-top">
                 <div class="container">
@@ -12,10 +12,10 @@
                                     <p>The issue with any content strategy is time. Time to sit down and think about what kind of content should be created, time to stop and write, or record, edit and publish, and time to engage with your audience to promote the content you created.</p>
                                 </div>
                                 <div class="footer-social">                                    
-                                    <a href="#"><i class="fab fa-facebook-f"></i></a>
-                                    <a href="#"><i class="fab fa-twitter"></i></a>
-                                    <a href="#"><i class="fab fa-instagram"></i></a>
-                                    <a href="#"><i class="fab fa-google-plus-g"></i></a>
+                                    <a href="https://www.facebook.com/" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a>
+                                    <a href="https://x.com/" target="_blank" rel="noopener"><i class="fab fa-x-twitter"></i></a>
+                                    <a href="https://www.instagram.com/" target="_blank" rel="noopener"><i class="fab fa-instagram"></i></a>
+                                    <a href="https://www.tiktok.com/" target="_blank" rel="noopener"><i class="fab fa-tiktok"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -23,19 +23,17 @@
                     </div>
                 </div>
             </div>
-            <div class="copyright-wrap pb-120">
+            <div class="copyright-wrap pb-50">
                 <div class="container">
                     <div class="row">
                         <div class="col-12">						
                             <div class="copyright-text text-center">
 								<div class="footer-link">
                                     <ul>
-                                        <li><a href="#">About</a></li>
-                                        <li><a href="#">Eventime</a></li>
-                                        <li><a href="#">Blog</a></li>
-                                        <li><a href="#">Contact</a></li>
-                                        <li><a href="#">Tickets</a></li>
-                                        <li><a href="#">Venue</a></li>
+                                        <li><a href="{{ url('/') }}">Beranda</a></li>
+                                        <li><a href="{{ route('Event') }}">Event</a></li>
+                                        <li><a href="{{ url('/berita') }}">Berita</a></li>
+                                        <li><a href="{{ url('/kontak') }}">Kontak</a></li>
                                     </ul>
                                 </div>                              
                             </div>

@@ -11,7 +11,9 @@
         @yield('content')
         <!-- main-area-end -->
         <!-- footer -->
-        @include('landing.layouts.footer')
+        @if(!request()->is('kontak'))
+            @include('landing.layouts.footer')
+        @endif
         <!-- footer-end -->
 
 
