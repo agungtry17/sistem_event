@@ -3771,6 +3771,7 @@ p.checkout-coupon input[type="text"] {
 /* 18. sponsors */
 .sponsors {
     position: relative;
+    background: #f6fbff;
 }
 .sponsors::before {
     position: absolute;
@@ -3789,14 +3790,17 @@ p.checkout-coupon input[type="text"] {
 }
 .sponsors li a img,
 .sponsors li > img {
-    max-width: 160px;
-    max-height: 80px;
     width: auto;
     height: auto;
     object-fit: contain;
 }
 .sponsors li a:hover img {
     opacity: 1;
+}
+.sponsors .sponsor-logo {
+    width: 350px;
+    height: 150px;
+    object-fit: contain;
 }
 /* 15. blog */
 .blog-area {
@@ -6313,4 +6317,14 @@ pre cite {
 .bsingle__content-news {
     min-height: 100px;
     padding: 10px;
+}
+
+.berita-detail-header-image {
+    margin: 0;
+}
+
+.berita-detail-header-image img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
 }

@@ -23,14 +23,31 @@
     ]);
 @endphp
 
-<section class="pt-120 pb-120">
-    <div class="container">
-        <div class="section-title text-center mb-60">
-            <span>Kontak</span>
-            <h2>Hubungi {{ $setting->nama_situs }}</h2>
-            @if($setting->tagline)<p>{{ $setting->tagline }}</p>@endif
+    <!-- breadcrumb-area -->
+    <section id="parallax" class="slider-area breadcrumb-area d-flex align-items-center justify-content-center fix"
+        style="background-image:url({{ asset('landing/img/innerpage_bg_img.jpg') }})">
+        <div class="slider-shape ss-one layer" data-depth="0.10"><img src="{{ asset('landing/img/doddle_6.png') }}" alt=""></div>
+        <div class="slider-shape ss-three layer" data-depth="0.40"><img src="{{ asset('landing/img/doddle_9.png') }}" alt=""></div>
+        <div class="slider-shape ss-four layer" data-depth="0.60"><img src="{{ asset('landing/img/doddle_7.png') }}" alt=""></div>
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-6 offset-xl-3 col-lg-8 offset-lg-2">
+                    <div class="breadcrumb-wrap text-center">
+                        <div class="section-title text-center">
+                            <span>Kontak</span>
+                            <h2 class="text-white mb-3">Hubungi {{ $setting->nama_situs }}</h2>
+                            @if($setting->tagline)
+                            <p class="text-white">{{ $setting->tagline }}</p>@endif
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
+    <!-- breadcrumb-area-end -->
 
+<section class="pt-80 pb-120">
+    <div class="container">
         <div class="row justify-content-center">
             @foreach($kartu as [$ikon, $judul, $teks, $url])
                 <div class="col-lg-3 col-md-6 mb-30">
@@ -46,7 +63,7 @@
         </div>
 
         @if($sosmed)
-            <div class="team-social text-center mt-4">
+            <div class="team-social text-center mt-4 pb-4">
                 @foreach($sosmed as $ikon => $url)
                     <a href="{{ $url }}" target="_blank" rel="noopener"><i class="{{ $ikon }}"></i></a>
                 @endforeach
