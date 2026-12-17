@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\KategoriLomba;
 use App\Models\Pendaftaran;
+use App\Models\Sponsor;
 
 class HomeController extends Controller
 {
@@ -28,10 +29,18 @@ class HomeController extends Controller
                 ->get()
             : collect();
 
+        $sponsorList = $featured
+            ? Sponsor::where('event_id', $featured->id)
+                ->where('status', 'aktif')
+                ->orderBy('urutan')
+                ->get()
+            : collect();
+
         return view('Landing.home', [
             'featured'      => $featured,
             'eventList'     => $eventList,
             'kategoriList'  => $kategoriList,
+            'sponsorList'   => $sponsorList,
             'totalEvent'    => Event::where('status', 'published')->count(),
             'totalKategori' => KategoriLomba::count(),
             'totalPeserta'  => Pendaftaran::where('status_bayar', 'lunas')->count(),

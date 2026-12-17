@@ -29,4 +29,30 @@ class LandingBeritaController extends Controller
 
         return view('landing.berita', compact('beritaList'));
     }
+
+    public function show(string $slug)
+    {
+        $berita = Berita::with(['event', 'penulis'])
+            ->where('slug', $slug)
+            ->where('status', 'terbit')
+            ->where(function ($query) {
+                $query->whereNull('terbit_at')
+                    ->orWhere('terbit_at', '<=', now());
+            })
+            ->firstOrFail();
+
+        $beritaTerkait = Berita::with(['event'])
+            ->whereKeyNot($berita->id)
+            ->where('status', 'terbit')
+            ->where(function ($query) {
+                $query->whereNull('terbit_at')
+                    ->orWhere('terbit_at', '<=', now());
+            })
+            ->orderByDesc('terbit_at')
+            ->orderByDesc('created_at')
+            ->take(3)
+            ->get();
+
+        return view('landing.beritadetail', compact('berita', 'beritaTerkait'));
+    }
 }

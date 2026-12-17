@@ -263,65 +263,45 @@
         </div>
     </div>
 
-    {{-- ===== KATEGORI LOMBA & HARGA (event unggulan) ===== --}}
-    @if ($featured && $kategoriList->isNotEmpty())
-    <section id="pricing" class="pricing-area pt-113 pb-90 fix"
-        style="background-image:url({{ asset('landing/img/pricing_bg.jpg') }});background-size: cover;">
-        <div class="section-t team-t paroller" data-paroller-factor="0.15" data-paroller-factor-lg="0.15"
-            data-paroller-factor-md="0.15" data-paroller-factor-sm="0.15" data-paroller-type="foreground"
-            data-paroller-direction="horizontal"><h2>Kategori</h2></div>
-        <div class="row justify-content-center">
-            <div class="col-xl-6 col-lg-8">
-                <div class="section-title text-center mb-80">
-                    <span class="wow fadeInUp animated" data-animation="fadeInUp animated" data-delay=".2s">Kategori Lomba</span>
-                    <h2 class="wow fadeInUp animated" data-animation="fadeInUp animated" data-delay=".4s">Pilih Jarakmu</h2>
+     <!-- Sponsors-area -->
+    <section class="sponsors services-bg pt-113 fix">
+        <div class="container">
+            <div class="section-t team-t paroller" data-paroller-factor="0.15" data-paroller-factor-lg="0.15" data-paroller-factor-md="0.15" data-paroller-factor-sm="0.15" data-paroller-type="foreground" data-paroller-direction="horizontal">
+                <h2>Sponsors</h2>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-xl-8 col-lg-8">
+                    <div class="section-title mb-80">
+                        <span class="wow fadeInUp animated" data-animation="fadeInUp animated" data-delay=".2s">Sponsors</span>
+                        <h2 class="wow fadeInUp animated" data-animation="fadeInUp animated" data-delay=".2s">Happy Sponsors</h2>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-lg-4 text-right">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-12 col-md-12 text-center">
+                    <ul class="wow fadeInDown animated" data-animation="fadeInDown animated" data-delay=".2s">
+                        @forelse ($sponsorList as $sponsor)
+                            <li>
+                                @if ($sponsor->website)
+                                    <a href="{{ $sponsor->website }}" target="_blank" rel="noopener noreferrer">
+                                        <img src="{{ asset('storage/sponsor/' . $sponsor->logo) }}"
+                                            alt="{{ $sponsor->nama }}" class="sponsor-logo">
+                                    </a>
+                                @else
+                                    <img src="{{ asset('storage/sponsor/' . $sponsor->logo) }}"
+                                        alt="{{ $sponsor->nama }}" class="sponsor-logo">
+                                @endif
+                            </li>
+                        @empty
+                            <li>Belum ada sponsor.</li>
+                        @endforelse
+                    </ul>
                 </div>
             </div>
         </div>
-        <div class="container">
-            <div class="row justify-content-center">
-                @foreach ($kategoriList as $k)
-                    @php
-                        $persen = $k->kuota > 0 ? min(100, round($k->terdaftar / $k->kuota * 100)) : 0;
-                        $penuh  = $k->kuota > 0 && $k->terdaftar >= $k->kuota;
-                    @endphp
-                    <div class="col-lg-4 col-md-6">
-                        <div class="pricing-box {{ $loop->index === 1 ? 'active' : '' }} text-center mb-30 wow fadeInDown animated"
-                            data-animation="fadeInDown animated" data-delay=".2s">
-                            @if ($penuh)
-                                <div class="tag">Penuh</div>
-                            @endif
-                            <div class="pricing-head">
-                                <h4>{{ $k->nama }}</h4>
-                                <div class="price-count mb-30">
-                                    @if ($k->biaya > 0)
-                                        <h2 style="font-size: 55px;"><small>Rp</small>{{ number_format($k->biaya, 0, ',', '.') }}</h2>
-                                    @else
-                                        <h2>Gratis</h2>
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="pricing-body mb-40">
-                                <p>Kuota {{ number_format($k->kuota) }} pelari.</p>
-                                <div class="bar"><span style="width:{{ $persen }}%;"></span></div>
-                                <div class="bar-no">{{ $k->terdaftar }}/{{ $k->kuota }} terdaftar</div>
-                                <div class="pricing-btn mt-40">
-                                    @if ($penuh)
-                                        <a href="#" class="btn disabled" aria-disabled="true">Kuota Penuh</a>
-                                    @else
-                                        <a href="{{ url('/event/' . $featured->slug) }}" class="btn">
-                                            <i class="fas fa-ticket"></i> Daftar
-                                        </a>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
     </section>
-    @endif
-    
+    <!-- Sponsors-area-end -->
 </main>
 @endsection

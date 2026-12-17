@@ -3787,8 +3787,13 @@ p.checkout-coupon input[type="text"] {
     display: inline-block;
     margin: 0 35px 60px;
 }
-.sponsors li a img {
-    opacity: 0.5;
+.sponsors li a img,
+.sponsors li > img {
+    max-width: 160px;
+    max-height: 80px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
 }
 .sponsors li a:hover img {
     opacity: 1;

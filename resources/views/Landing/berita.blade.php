@@ -51,8 +51,13 @@
                                             </li>
                                         </ul>
                                     </div>
-                                    <h4>{{ $berita->judul }}</h4>
+                                    <h4>
+                                        <a href="{{ route('berita.show', $berita->slug) }}">{{ $berita->judul }}</a>
+                                    </h4>
                                     <p>{{ \Illuminate\Support\Str::limit(strip_tags($berita->ringkasan ?: $berita->isi), 130) }}</p>
+                                    <div class="blog__btn">
+                                        <a href="{{ route('berita.show', $berita->slug) }}" class="btn">Selengkapnya</a>
+                                    </div>
                                 </div>
                             </div>
                         @empty
