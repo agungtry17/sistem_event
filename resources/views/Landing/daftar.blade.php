@@ -1,8 +1,10 @@
 @extends('landing.layouts.app')
 
 @section('content')
-<section class="pt-120 pb-80">
-    <div class="container">
+<section class="pb-80">
+    <div style='background:#002691; height:110px;'></div>
+
+    <div class="container pt-100">
         <h3>Pendaftaran {{ $event->title }}</h3>
         <p>Kategori <strong>{{ $kategori->nama }}</strong> ({{ $kategori->jarak_km }} km),
            biaya <strong>{{ $kategori->biaya_rupiah }}</strong>, sisa kuota {{ $sisa }}</p>

@@ -18,7 +18,7 @@
 
         </p>
             
-        <p class="mb-0">{!! nl2br(e($event->description)) !!}</p>
+        <p class="mb-0 text-white">{!! nl2br(e($event->description)) !!}</p>
 
     </div>
 </section>
@@ -50,7 +50,7 @@
                 <div class="tab-content py-3 px-3 px-sm-0 wow fadeInDown animated" data-animation="fadeInDown animated" data-delay=".2s" id="nav-tabContent">
                     {{-- Konten Tab Daftar Kategori Event --}}
                     <div class="tab-pane fade {{ $activeTab === 'info' ? 'show active' : '' }}" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
-                        <div class="row">
+                        <div class="row justify-content-center">
                             @forelse($kategoriList as $k)
                                 @php $sisa = max($k->kuota - $k->pendaftaran_count, 0); @endphp
                                 <div class="col-lg-3 col-md-6 mb-4">

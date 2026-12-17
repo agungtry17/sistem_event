@@ -33,38 +33,39 @@
     <section class="inner-blog pt-120 pb-140">
         <div class="container">
             <div class="row">
-                <div class="col-lg-8">
-                    @forelse ($events as $event)
-                        <div class="bsingle__post mb-50">
-                            @if ($event->banner)
-                                <div class="bsingle__post-thumb">
-                                    <img src="{{ asset('storage/eventbanner/' . $event->banner) }}" alt="{{ $event->title }}">
-                                </div>
-                            @endif
-                            <div class="bsingle__content">
-                                <div class="meta-info">
-                                    <ul>
-                                        <li><i class="far fa-calendar"></i>{{ \Carbon\Carbon::parse($event->start_date)->locale('id')->translatedFormat('d F Y') }}</li>
-                                        <li><i class="fas fa-map-marker-alt"></i>{{ $event->location }}</li>
-                                    </ul>
-                                </div>
-                                <h2><a href="{{ route('event.show', $event->slug) }}">{{ $event->title }}</a></h2>
-                                <p>{{ \Illuminate\Support\Str::limit(strip_tags($event->description), 200) }}</p>
-                                <div class="blog__btn">
-                                    <a href="{{ route('event.show', $event->slug) }}" class="btn">Lihat Detail</a>
+                <div class="col-lg-9">
+                    <div class="row">
+                        @forelse ($events as $event)
+                            <div class="bsingle__post mb-50 col-8 col-lg-6">
+                                @if ($event->banner)
+                                    <div class="bsingle__post-thumb">
+                                        <img src="{{ asset('storage/eventbanner/' . $event->banner) }}" alt="{{ $event->title }}">
+                                    </div>
+                                @endif
+                                <div class="bsingle__content">
+                                    <div class="meta-info">
+                                        <ul class="row">
+                                            <li class="col-12 mb-2"><i class="far fa-calendar"></i>{{ \Carbon\Carbon::parse($event->start_date)->locale('id')->translatedFormat('d F Y') }}</li>
+                                            <li class="col-12 mb-2"><i class="fas fa-map-marker-alt"></i>{{ \Illuminate\Support\Str::limit(strip_tags($event->location), 45) }}</li>
+                                        </ul>
+                                    </div>
+                                    <h4><a href="{{ route('event.show', $event->slug) }}">{{ $event->title }}</a></h4>
+                                    <p>{{ \Illuminate\Support\Str::limit(strip_tags($event->description), 130) }}</p>
+                                    <div class="blog__btn">
+                                        <a href="{{ route('event.show', $event->slug) }}" class="btn">Lihat Detail</a>
+                                    </div>
                                 </div>
                             </div>
+                        @empty
+                            <p>Event tidak ditemukan. <a href="{{ route('Event') }}">Lihat semua event</a></p>
+                        @endforelse
+                        <div class="pagination-wrap mb-50">
+                            {{ $events->links('pagination::bootstrap-4') }}
                         </div>
-                    @empty
-                        <p>Event tidak ditemukan. <a href="{{ route('Event') }}">Lihat semua event</a></p>
-                    @endforelse
-
-                    <div class="pagination-wrap mb-50">
-                        {{ $events->links('pagination::bootstrap-4') }}
                     </div>
                 </div>
 
-                <div class="col-lg-4">
+                <div class="col-lg-3">
                     <aside>
                         <div class="widget mb-40">
                             <div class="widget-title text-center">

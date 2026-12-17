@@ -173,7 +173,7 @@
                             <div class="title">
                                 @if ($e->banner)
                                     <img src="{{ asset('storage/eventbanner/' . $e->banner) }}" alt="{{ $e->title }}"
-                                        class="rounded" style="width:100%;height:100px;object-fit:cover;">
+                                        class="rounded" style="width:100%;height:230px;object-fit:cover;">
                                 @endif
                             </div>
                         </div>
