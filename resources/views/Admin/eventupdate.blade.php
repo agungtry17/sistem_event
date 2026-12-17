@@ -1,210 +1,175 @@
-@extends('Admin.layouts.app')
+@extends('admin.layouts.app')
 
-@section('title', 'Ubah Pacer / Ambassador')
+@section('title', 'Ubah Event')
 
 @section('content')
-    <main class="page-content">
+<main class="page-content">
         <!--breadcrumb-->
         <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
-            <div class="breadcrumb-title pr-3">Konten</div>
+            <div class="breadcrumb-title pr-3">Event</div>
             <div class="pl-3">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb mb-0 p-0 bg-transparent">
                         <li class="breadcrumb-item">
                             <a href="{{ route('admin-dashboard') }}"><i class="mdi mdi-home-outline"></i></a>
                         </li>
-                        <li class="breadcrumb-item"><a href="{{ route('admin-ambassador.index') }}">Pacer / Ambassador</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Ubah Pacer / Ambassador</li>
+                        <li class="breadcrumb-item"><a href="{{ route('admin-kategori.index') }}">Kategori Lomba</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Ubah Kategori</li>
                     </ol>
                 </nav>
             </div>
         </div>
         <!--end breadcrumb-->
 
-        <h6 class="mb-0 text-uppercase">Ubah Pacer / Ambassador</h6>
+        <h6 class="mb-0 text-uppercase">Ubah Kategori Lomba</h6>
         <hr/>
+        <!-- end page title -->
 
         @php
-            $targetWaktu = $ambassador->target_waktu ? substr($ambassador->target_waktu, 0, 5) : '';
+            $tglMulai = $event->start_date ? \Carbon\Carbon::parse($event->start_date)->format('Y-m-d') : '';
+            $tglSelesai = $event->end_date ? \Carbon\Carbon::parse($event->end_date)->format('Y-m-d') : '';
         @endphp
 
-        <div class="card">
-            <div class="card-body">
-                <form action="{{ route('admin-ambassador.update', $ambassador->id) }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    @method('PUT')
+        <div class="row">
+            <div class="col-xl-8">
+                <div class="card">
+                    <div class="card-body">
 
-                    <div class="form-group mb-3">
-                        <label class="font-weight-bold">FOTO</label>
-                        <div class="mb-2">
-                            <img id="foto-preview" class="rounded {{ $ambassador->foto ? '' : 'd-none' }}"
-                                @if ($ambassador->foto) src="{{ asset('storage/ambassador/' . $ambassador->foto) }}" @endif
-                                style="max-width:240px;" alt="Foto">
-                        </div>
-                        <input type="file" id="foto" class="form-control @error('foto') is-invalid @enderror"
-                            name="foto" accept=".jpg,.jpeg,.png,.webp">
-                        <small class="text-muted">Kosongkan jika tidak ingin mengganti foto. JPG, PNG, atau WEBP, maksimal 2 MB.</small>
+                        <form action="{{ route('admin-events.update', $event->id) }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            @method('PUT')
 
-                        @error('foto')
-                            <div class="alert alert-danger mt-2">{{ $message }}</div>
-                        @enderror
-                    </div>
+                            <div class="form-group">
+                                <label for="banner">Banner</label>
+                                @if ($event->banner)
+                                    <div class="mb-2">
+                                        <img id="banner-lama" src="{{ asset('storage/eventbanner/' . $event->banner) }}" class="rounded" style="max-width:240px;" alt="Banner saat ini">
+                                    </div>
+                                @endif
+                                <input type="file" id="banner" name="banner" accept=".jpg,.jpeg,.png"
+                                       class="form-control @error('banner') is-invalid @enderror">
+                                <span class="help-block"><small>Kosongkan jika tidak ingin mengganti banner.</small></span>
+                                @error('banner')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <img id="banner-preview" class="rounded mt-2 d-none" style="max-width:240px;" alt="Pratinjau banner baru">
+                            </div>
 
-                    <div class="form-group mb-3">
-                        <label class="font-weight-bold">NAMA</label>
-                        <input type="text" class="form-control @error('nama') is-invalid @enderror" maxlength="100"
-                            name="nama" value="{{ old('nama', $ambassador->nama) }}" placeholder="Masukkan Nama">
+                            <div class="form-group">
+                                <label for="title">Nama Event</label>
+                                <input type="text" id="title" name="title" value="{{ old('title', $event->title) }}"
+                                       class="form-control @error('title') is-invalid @enderror"
+                                       placeholder="Masukkan nama event">
+                                @error('title')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                        @error('nama')
-                            <div class="alert alert-danger mt-2">{{ $message }}</div>
-                        @enderror
-                    </div>
+                            <div class="form-group">
+                                <label for="description">Deskripsi</label>
+                                <textarea id="description" name="description" rows="4"
+                                          class="form-control @error('description') is-invalid @enderror"
+                                          placeholder="Masukkan deskripsi event">{{ old('description', $event->description) }}</textarea>
+                                @error('description')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                    <div class="form-group mb-3">
-                        <label class="font-weight-bold">EVENT</label>
-                        <select id="event_id" name="event_id" class="form-control @error('event_id') is-invalid @enderror">
-                            <option value="">-- Pilih Event --</option>
-                            @foreach ($daftarEvent as $event)
-                                <option value="{{ $event->id }}" @selected(old('event_id', $ambassador->event_id) == $event->id)>
-                                    {{ strtoupper($event->title) }}
-                                </option>
-                            @endforeach
-                        </select>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="location">Lokasi</label>
+                                        <input type="text" id="location" name="location" value="{{ old('location', $event->location) }}"
+                                               class="form-control @error('location') is-invalid @enderror"
+                                               placeholder="Masukkan lokasi event">
+                                        @error('location')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="quota">Kuota Peserta</label>
+                                        <input type="number" min="1" id="quota" name="quota" value="{{ old('quota', $event->quota) }}"
+                                               class="form-control @error('quota') is-invalid @enderror"
+                                               placeholder="Contoh: 500">
+                                        @error('quota')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
 
-                        @error('event_id')
-                            <div class="alert alert-danger mt-2">{{ $message }}</div>
-                        @enderror
-                    </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="start_date">Tanggal Mulai</label>
+                                        <input type="date" id="start_date" name="start_date" value="{{ old('start_date', $tglMulai) }}"
+                                               class="form-control @error('start_date') is-invalid @enderror">
+                                        @error('start_date')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="end_date">Tanggal Selesai</label>
+                                        <input type="date" id="end_date" name="end_date" value="{{ old('end_date', $tglSelesai) }}"
+                                               class="form-control @error('end_date') is-invalid @enderror">
+                                        @error('end_date')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
 
-                    <div class="form-row">
-                        <div class="form-group col-md-6 mb-3">
-                            <label class="font-weight-bold">JENIS</label>
-                            <select id="jenis" name="jenis" class="form-control @error('jenis') is-invalid @enderror">
-                                @foreach (\App\Models\Ambassador::JENIS as $nilai => $label)
-                                    <option value="{{ $nilai }}" @selected(old('jenis', $ambassador->jenis) === $nilai)>{{ $label }}</option>
-                                @endforeach
-                            </select>
+                            <div class="form-group">
+                                <label for="status">Status</label>
+                                <select id="status" name="status" class="form-control @error('status') is-invalid @enderror">
+                                    <option value="draft" {{ old('status', $event->status) === 'draft' ? 'selected' : '' }}>Draft</option>
+                                    <option value="published" {{ old('status', $event->status) === 'published' ? 'selected' : '' }}>Dipublikasikan</option>
+                                    <option value="finished" {{ old('status', $event->status) === 'finished' ? 'selected' : '' }}>Selesai</option>
+                                </select>
+                                @error('status')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                            @error('jenis')
-                                <div class="alert alert-danger mt-2">{{ $message }}</div>
-                            @enderror
-                        </div>
+                            <div class="form-group mb-3">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="is_featured" name="is_featured" value="1"
+                                           {{ old('is_featured', $event->is_featured) ? 'checked' : '' }}>
+                                    <label class="custom-control-label" for="is_featured">Tampilkan sebagai event unggulan</label>
+                                </div>
+                                <span class="help-block"><small>Hanya satu event yang bisa unggulan; yang sebelumnya otomatis dilepas.</small></span>
+                            </div>
 
-                        <div class="form-group col-md-6 mb-3">
-                            <label class="font-weight-bold">STATUS</label>
-                            <select name="status" class="form-control @error('status') is-invalid @enderror">
-                                <option value="aktif" @selected(old('status', $ambassador->status) === 'aktif')>Aktif</option>
-                                <option value="nonaktif" @selected(old('status', $ambassador->status) === 'nonaktif')>Nonaktif</option>
-                            </select>
+                            <button type="submit" class="btn btn-success waves-effect waves-light">Simpan</button>
+                            <a href="{{ route('admin-events.index') }}" class="btn btn-secondary waves-effect">Batal</a>
+                        </form>
 
-                            @error('status')
-                                <div class="alert alert-danger mt-2">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="form-row" id="blok-pacer">
-                        <div class="form-group col-md-6 mb-3">
-                            <label class="font-weight-bold">KATEGORI</label>
-                            <select id="kategori_id" name="kategori_id" class="form-control @error('kategori_id') is-invalid @enderror">
-                                <option value="">-- Pilih Kategori --</option>
-                                @foreach ($daftarKategori as $k)
-                                    <option value="{{ $k->id }}" data-event="{{ $k->event_id }}" @selected(old('kategori_id', $ambassador->kategori_id) == $k->id)>
-                                        {{ $k->nama }} ({{ $k->jarak_km }} K)
-                                    </option>
-                                @endforeach
-                            </select>
-
-                            @error('kategori_id')
-                                <div class="alert alert-danger mt-2">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="form-group col-md-6 mb-3">
-                            <label class="font-weight-bold">TARGET WAKTU FINISH</label>
-                            <input type="time" class="form-control @error('target_waktu') is-invalid @enderror"
-                                name="target_waktu" value="{{ old('target_waktu', $targetWaktu) }}">
-                            <small class="text-muted">Format jam:menit, mis. 01:00 untuk 1 jam.</small>
-
-                            @error('target_waktu')
-                                <div class="alert alert-danger mt-2">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group col-md-6 mb-3">
-                            <label class="font-weight-bold">INSTAGRAM</label>
-                            <input type="text" class="form-control @error('instagram') is-invalid @enderror"
-                                name="instagram" value="{{ old('instagram', $ambassador->instagram) }}" placeholder="akun_instagram">
-                            <small class="text-muted">Boleh dengan atau tanpa @.</small>
-
-                            @error('instagram')
-                                <div class="alert alert-danger mt-2">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="form-group col-md-6 mb-3">
-                            <label class="font-weight-bold">URUTAN TAMPIL</label>
-                            <input type="number" min="0" class="form-control @error('urutan') is-invalid @enderror"
-                                name="urutan" value="{{ old('urutan', $ambassador->urutan) }}">
-                            <small class="text-muted">Angka kecil tampil lebih dulu.</small>
-
-                            @error('urutan')
-                                <div class="alert alert-danger mt-2">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="form-group mb-4">
-                        <label class="font-weight-bold">BIO</label>
-                        <textarea class="form-control @error('bio') is-invalid @enderror" rows="5" maxlength="1000"
-                            name="bio" placeholder="Masukkan Bio">{{ old('bio', $ambassador->bio) }}</textarea>
-
-                        @error('bio')
-                            <div class="alert alert-danger mt-2">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">SIMPAN</button>
-                    <a href="{{ route('admin-ambassador.index') }}" class="btn btn-secondary">BATAL</a>
-                </form>
-            </div>
+                    </div> <!-- end card-body-->
+                </div> <!-- end card -->
+            </div> <!-- end col -->
         </div>
-    </main>
+        <!-- end row-->
 
-    <script>
-        window.addEventListener('load', function () {
-            document.getElementById('foto').addEventListener('change', function () {
-                const file = this.files[0];
-                if (!file) return;
-                const preview = document.getElementById('foto-preview');
-                preview.src = URL.createObjectURL(file);
+    </> <!-- container-fluid -->
+<main>
+
+<script>
+    window.addEventListener('load', function () {
+        var input = document.getElementById('banner');
+        var preview = document.getElementById('banner-preview');
+
+        input.addEventListener('change', function () {
+            if (input.files && input.files[0]) {
+                preview.src = URL.createObjectURL(input.files[0]);
                 preview.classList.remove('d-none');
-            });
-
-            const selEvent = document.getElementById('event_id');
-            const selJenis = document.getElementById('jenis');
-            const selKategori = document.getElementById('kategori_id');
-            const blokPacer = document.getElementById('blok-pacer');
-
-            function aturForm() {
-                blokPacer.style.display = selJenis.value === 'pacer' ? '' : 'none';
-
-                Array.from(selKategori.options).forEach(function (o) {
-                    if (!o.value) return;
-                    const cocok = o.dataset.event === selEvent.value;
-                    o.hidden = !cocok;
-                    o.disabled = !cocok;
-                });
-
-                const terpilih = selKategori.options[selKategori.selectedIndex];
-                if (terpilih && terpilih.value && terpilih.disabled) selKategori.value = '';
+            } else {
+                preview.classList.add('d-none');
             }
-
-            selEvent.addEventListener('change', aturForm);
-            selJenis.addEventListener('change', aturForm);
-            aturForm();
         });
-    </script>
+    });
+</script>
 @endsection

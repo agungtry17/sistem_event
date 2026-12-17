@@ -44,21 +44,21 @@
                         </li>
 
                         <li>
-                            <a href="javascript: void(0);" class="has-arrow waves-effect"><i class="feather-bar-chart-2"></i><span>Hasil Lomba</span></a>
-                            <ul class="sub-menu" aria-expanded="false">
-                                <li><a href="{{ route('admin-hasil.index') }}" class="{{ request()->routeIs('admin-hasil.*') ? 'active' : '' }}">Input Hasil</a></li>
-                                <li><a href="{{ route('admin-peringkat.index') }}" class="{{ request()->routeIs('admin-peringkat.*') ? 'active' : '' }}">Peringkat Keseluruhan</a></li>
-                                <li><a href="{{ route('admin-peringkat-kategori.index') }}" class="{{ request()->routeIs('admin-peringkat-kategori.*') ? 'active' : '' }}">Peringkat per Kategori</a></li>
-                            </ul>
-                        </li>
-
-                        <li>
                             <a href="javascript: void(0);" class="has-arrow waves-effect"><i class="feather-book"></i><span>Race Pack</span></a>
                             <ul class="sub-menu" aria-expanded="false">
                                 <li><a href="{{ route('admin-racepack.index') }}" class="{{ request()->routeIs('admin-racepack.*') ? 'active' : '' }}">Pengambilan Race Pack</a></li>
                                 <li><a href="{{ route('admin-jersey.index') }}" class="{{ request()->routeIs('admin-jersey.*') ? 'active' : '' }}">Jersey</a></li>
                             </ul>
                         </li>
+
+                        <li>
+                            <a href="javascript: void(0);" class="has-arrow waves-effect"><i class="feather-bar-chart-2"></i><span>Hasil Lomba</span></a>
+                            <ul class="sub-menu" aria-expanded="false">
+                                <li><a href="{{ route('admin-hasil.index') }}" class="{{ request()->routeIs('admin-hasil.*') ? 'active' : '' }}">Input Hasil</a></li>
+                                <li><a href="{{ route('admin-peringkat.index') }}" class="{{ request()->routeIs('admin-peringkat.*') ? 'active' : '' }}">Peringkat Keseluruhan</a></li>
+                                <li><a href="{{ route('admin-peringkat-kategori.index') }}" class="{{ request()->routeIs('admin-peringkat-kategori.*') ? 'active' : '' }}">Peringkat per Kategori</a></li>
+                            </ul>
+                        </li>                        
 
                         <li>
                             <a href="javascript: void(0);" class="has-arrow waves-effect"><i class="feather-box"></i><span>Konten</span></a>
@@ -84,22 +84,11 @@
                             <a href="javascript: void(0);" class="has-arrow waves-effect"><i class="mdi mdi-share-variant"></i><span>Pengaturan</span></a>
                             <ul class="sub-menu" aria-expanded="true">
                                 <li><a href="{{ route('admin-pengaturan.index') }}" class="{{ request()->routeIs('admin-pengaturan.*') ? 'active' : '' }}">Info Umum</a></li>
-                                <li><a href="javascript: void(0);" class="has-arrow">Pengguna</a>
-                                    <ul class="sub-menu" aria-expanded="false">
-                                        <li><a href="#">Admin</a></li>
-                                        <li><a href="#">Petugas Lapangan</a></li>
-                                    </ul>
-                                </li>
+                                <li><a href="#">Data Rekening</a></li>
                             </ul>
                         </li>
 
                     </ul>
-
-                    <div class="help-box">
-                        <h5 class="text-muted font-size-15 mb-3">For Help & Support</h5>
-                        <p class="font-size-13"><span class="font-weight-bold">Email:</span> <br> funrun@gmail.com</p>
-                        <p class="mb-0 font-size-13"><span class="font-weight-bold">Call:</span> <br> 081234567890</p>
-                    </div>
                 </div>
                 <!-- Sidebar -->
             </div>

@@ -50,10 +50,19 @@ class DashboardController extends Controller
             ->get();
 
         $terbaru = $pendaftaran()->with(['peserta', 'kategori.event'])->latest()->take(5)->get();
+        $grafikStatus = [
+            'label' => ['Lunas', 'Menunggu', 'Batal'],
+            'data'  => [
+                $pendaftaran()->where('status_bayar', 'lunas')->count(),
+                $pendaftaran()->where('status_bayar', 'menunggu')->count(),
+                $pendaftaran()->where('status_bayar', 'batal')->count(),
+            ],
+        ];
 
         return view('Admin.dashboard', compact(
             'daftarEvent', 'totalPendaftar', 'totalLunas', 'racepackSudah', 'menungguVerifikasi',
-            'totalPendapatan', 'persenRacepack', 'labelGrafik', 'dataGrafik', 'kategori', 'terbaru'
+            'totalPendapatan', 'persenRacepack', 'labelGrafik', 'dataGrafik', 'kategori', 'terbaru',
+            'grafikStatus'
         ));
     }
 }
