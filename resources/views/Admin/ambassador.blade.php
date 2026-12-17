@@ -103,6 +103,7 @@
                                     </td>
                                     <td class="text-nowrap">
                                         <form action="{{ route('admin-ambassador.destroy', $item->id) }}" method="POST" class="form-delete">
+                                            <a href="{{ route('admin-ambassador.show', $item->id) }}" class="btn btn-sm btn-primary">LIHAT</a>
                                             <a href="{{ route('admin-ambassador.edit', $item->id) }}" class="btn btn-sm btn-warning">UBAH</a>
                                             @csrf
                                             @method('DELETE')

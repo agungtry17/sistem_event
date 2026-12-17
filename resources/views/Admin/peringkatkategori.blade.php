@@ -32,7 +32,9 @@
                         @foreach ($kategoriList->groupBy('event_id') as $grup)
                             <optgroup label="{{ strtoupper($grup->first()->event->title ?? '-') }}">
                                 @foreach ($grup as $k)
-                                    <option value="{{ $k->id }}" @selected($kategori && $kategori->id === $k->id)>{{ $k->nama }}</option>
+                                    <option value="{{ $k->id }}" {{ request('kategori') == $k->id ? 'selected' : '' }}>
+                                        {{ strtoupper($k->event->title ?? '-') }} - {{ $k->nama }}
+                                    </option>
                                 @endforeach
                             </optgroup>
                         @endforeach

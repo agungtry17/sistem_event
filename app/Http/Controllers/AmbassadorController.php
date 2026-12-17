@@ -35,6 +35,13 @@ class AmbassadorController extends Controller
         return view('Admin.ambassadorcreate', compact('daftarEvent', 'daftarKategori'));
     }
 
+    public function show(string $id)
+    {
+        $ambassador = \App\Models\Ambassador::with(['event', 'kategori'])->findOrFail($id);
+
+        return view('Admin.ambassadorshow', compact('ambassador'));
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $this->kosongkanKhususPacer($request);
@@ -78,7 +85,7 @@ class AmbassadorController extends Controller
         $daftarEvent = Event::latest()->get();
         $daftarKategori = KategoriLomba::orderBy('event_id')->orderBy('jarak_km')->get();
 
-        return view('Admin.ambassadoredit', compact('ambassador', 'daftarEvent', 'daftarKategori'));
+        return view('Admin.ambassadorupdate', compact('ambassador', 'daftarEvent', 'daftarKategori'));
     }
 
     public function update(Request $request, $id): RedirectResponse
@@ -112,16 +119,20 @@ class AmbassadorController extends Controller
             'status'       => $request->status,
         ];
 
+        $fotoLama = $ambassador->foto;
+
         if ($request->hasFile('foto')) {
             $foto = $request->file('foto');
             $namaFile = $foto->hashName();
             $foto->storeAs('ambassador', $namaFile, 'public');
-
-            Storage::disk('public')->delete('ambassador/' . $ambassador->foto);
             $data['foto'] = $namaFile;
         }
 
         $ambassador->update($data);
+
+        if (isset($data['foto']) && $fotoLama) {
+            Storage::disk('public')->delete('ambassador/' . $fotoLama);
+        }
 
         return redirect()->route('admin-ambassador.index')->with(['success' => 'Data Berhasil Diperbarui']);
     }

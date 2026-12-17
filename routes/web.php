@@ -59,8 +59,8 @@ Route::middleware(['auth', RoleMiddleware::class . ':admin'])->group(function ()
     Route::post('admin-checkin/{pendaftaran}/batalkan', [CheckinController::class, 'batalkan'])->name('admin-checkin.batalkan');
     Route::get('admin-jersey', [JerseyController::class, 'index'])->name('admin-jersey.index');
     Route::resource('admin-sponsor', SponsorController::class)->except(['show']);    
-    Route::resource('admin-berita', BeritaController::class)->except(['show']);
-    Route::resource('admin-ambassador', AmbassadorController::class)->except(['show']);
+    Route::resource('admin-berita', BeritaController::class);
+    Route::resource('admin-ambassador', AmbassadorController::class);
     Route::get('admin-rekap', [RekapController::class, 'index'])->name('admin-rekap.index');
     Route::get('admin-rekap-pendaftar', [RekapController::class, 'pendaftar'])->name('admin-rekap-pendaftar.index');
     Route::get('admin-rekap-pendapatan', [RekapController::class, 'pendapatan'])->name('admin-rekap-pendapatan.index');

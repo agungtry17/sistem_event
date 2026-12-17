@@ -53,7 +53,13 @@
                         </thead>
                         <tbody>
                             @forelse ($pendaftaran as $p)
-                                @php($h = $p->hasil)
+                                @php
+                                    $h = $p->hasil;
+                                    $barisLama = old('pendaftaran_id') == $p->id;
+                                    $waktuTampil = $barisLama ? old('waktu') : ($h && $h->waktu_tempuh_detik !== null ? $h->waktu_format : '');
+                                    $statusTerpilih = $barisLama ? old('status') : ($h->status ?? '');
+                                    $catatanTampil = $barisLama ? old('catatan') : ($h->catatan ?? '');
+                                @endphp
                                 <tr>
                                     <td>
                                         <b>{{ $p->nomor_dada }}</b>
@@ -63,16 +69,20 @@
                                         </form>
                                     </td>
                                     <td>{{ strtoupper($p->peserta->nama ?? '-') }}</td>
-                                    <td>{{ strtoupper($p->kategori->nama ?? '-') }}</td>
+                                    <td>{{ strtoupper($p->kategori->nama ?? '-') }}
+                                        <small class="d-block text-muted">{{ $p->kategori->event->title ?? '-' }}</small>
+                                    </td>
+
                                     <td>
                                         <input type="text" name="waktu" form="form-{{ $p->id }}"
                                             class="form-control" placeholder="01:05:30" maxlength="9" style="width:120px"
                                             value="{{ $h && $h->waktu_tempuh_detik !== null ? $h->waktu_format : '' }}">
                                     </td>
                                     <td>
-                                        <select name="status" form="form-{{ $p->id }}" class="form-control" style="width:200px">
+                                        <select name="status" form="form-{{ $p->id }}" class="form-control" style="width:200px" required>
+                                            <option value="">-- Pilih Status --</option>
                                             @foreach (\App\Models\HasilLomba::STATUS as $kode => $label)
-                                                <option value="{{ $kode }}" {{ ($h->status ?? 'finish') === $kode ? 'selected' : '' }}>{{ $label }}</option>
+                                                <option value="{{ $kode }}" {{ $statusTerpilih === $kode ? 'selected' : '' }}>{{ $label }}</option>
                                             @endforeach
                                         </select>
                                     </td>

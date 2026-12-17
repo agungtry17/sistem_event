@@ -10,6 +10,12 @@ use Illuminate\Support\Facades\Storage;
 
 class BeritaController extends Controller
 {
+    public function show(string $id)
+    {
+        $berita = Berita::with('event')->findOrFail($id);
+        return view('Admin.berita.show', compact('berita'));
+    }
+
     public function index(Request $request)
     {
         $daftarEvent = Event::latest()->get();

@@ -77,7 +77,7 @@
                         </div>
 
                         <div class="table-responsive">
-                            <table id="tabel-checkin" class="table table-striped table-bordered" style="width:100%">
+                            <table id="example" class="table table-striped table-bordered" style="width:100%">
                                 <thead>
                                     <tr>
                                         <th>Nomor Dada</th>
@@ -89,11 +89,11 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($pendaftaran as $p)
+                                    @forelse ($pendaftaran as $p)
                                         <tr id="row-{{ $p->id }}">
                                             <td><b>{{ $p->nomor_dada }}</b></td>
-                                            <td>{{ $p->peserta->nama ?? '-' }}</td>
-                                            <td>{{ $p->kategori->nama ?? '-' }}</td>
+                                            <td>{{ strtoupper($p->peserta->nama ?? '-') }}</td>
+                                            <td>{{ strtoupper($p->kategori->nama ?? '-') }}</td>
                                             <td>
                                                 @if ($p->status_racepack === 'sudah')
                                                     <span class="badge badge-success">Sudah</span>
@@ -101,7 +101,7 @@
                                                     <span class="badge badge-warning">Belum</span>
                                                 @endif
                                             </td>
-                                            <td id="checkin-{{ $p->id }}">
+                                            <td class="kolom-checkin">
                                                 @if ($p->checkin_at)
                                                     <span class="badge badge-success">Hadir</span><br>
                                                     <small class="text-muted">{{ $p->checkin_at->format('d/m/Y H:i') }}</small>
@@ -109,7 +109,7 @@
                                                     <span class="badge badge-secondary">Belum</span>
                                                 @endif
                                             </td>
-                                            <td class="text-nowrap" id="aksi-{{ $p->id }}">
+                                            <td class="text-nowrap kolom-aksi">
                                                 @if ($p->checkin_at)
                                                     <form id="batalkan-{{ $p->id }}" method="POST"
                                                         action="{{ route('admin-checkin.batalkan', $p) }}" class="d-inline">
@@ -135,7 +135,9 @@
                                                     data-nama="{{ $p->peserta->nama ?? '' }}">QR</button>
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        {{-- dibiarkan kosong: DataTables menampilkan pesan "Belum ada data" --}}
+                                    @endforelse
                                 </tbody>
                             </table>
                         </div>
@@ -167,18 +169,36 @@
             </div>
         </div>
     </div>
-@endsection
 
-@push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
         let scanner = null;
         let sibuk = false;
+        let tabel;
 
         function esc(s) {
             return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        function csrf() {
+            return document.querySelector('meta[name="csrf-token"]').content;
+        }
+
+        function konfirmasi(formId, pesan) {
+            Swal.fire({
+                icon: 'question',
+                title: 'Yakin?',
+                text: pesan,
+                showCancelButton: true,
+                confirmButtonText: 'Ya, lanjutkan',
+                cancelButtonText: 'Batal'
+            }).then(function (hasil) {
+                if (hasil.isConfirmed) {
+                    document.getElementById(formId).submit();
+                }
+            });
         }
 
         // ---------- Kamera ----------
@@ -214,10 +234,6 @@
             input.focus();
         }
 
-        document.getElementById('kode-manual').addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') { e.preventDefault(); kirimManual(); }
-        });
-
         function kirimKode(kode) {
             if (sibuk) return;
             sibuk = true;
@@ -227,7 +243,7 @@
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    'X-CSRF-TOKEN': csrf()
                 },
                 body: JSON.stringify({ kode: kode })
             })
@@ -271,31 +287,29 @@
             }
         }
 
-        // Perbarui kolom Check-in, tombol Aksi, dan angka ringkasan tanpa memuat ulang
+        // Perbarui baris tanpa memuat ulang (aman untuk baris di halaman DataTables lain)
         function perbaruiBaris(res) {
-            const sel = document.getElementById('checkin-' + res.id);
-            if (sel) {
-                sel.innerHTML = '<span class="badge badge-success">Hadir</span><br><small class="text-muted">' + esc(res.waktu) + '</small>';
-            }
+            const baris = tabel.row('#row-' + res.id).node();
+            if (!baris) return; // peserta tidak ada di tabel (beda filter)
 
-            const aksi = document.getElementById('aksi-' + res.id);
-            if (aksi) {
-                const tombolQr = aksi.querySelector('button.btn-info');
-                const formLama = aksi.querySelector('form');
-                if (formLama) {
-                    const formBaru = document.createElement('form');
-                    formBaru.id = 'batalkan-' + res.id;
-                    formBaru.method = 'POST';
-                    formBaru.action = formLama.action.replace('/masuk', '/batalkan');
-                    formBaru.className = 'd-inline';
-                    formBaru.innerHTML =
-                        '<input type="hidden" name="_token" value="' + document.querySelector('meta[name="csrf-token"]').content + '">' +
-                        '<button type="button" class="btn btn-sm btn-danger">BATALKAN</button>';
-                    formBaru.querySelector('button').addEventListener('click', function () {
-                        konfirmasi('batalkan-' + res.id, 'Check-in nomor dada ' + res.nomor_dada + ' akan dibatalkan.');
-                    });
-                    aksi.replaceChild(formBaru, formLama);
-                }
+            baris.querySelector('.kolom-checkin').innerHTML =
+                '<span class="badge badge-success">Hadir</span><br><small class="text-muted">' + esc(res.waktu) + '</small>';
+
+            const aksi = baris.querySelector('.kolom-aksi');
+            const formLama = aksi.querySelector('form');
+            if (formLama) {
+                const formBaru = document.createElement('form');
+                formBaru.id = 'batalkan-' + res.id;
+                formBaru.method = 'POST';
+                formBaru.action = formLama.action.replace('/masuk', '/batalkan');
+                formBaru.className = 'd-inline';
+                formBaru.innerHTML =
+                    '<input type="hidden" name="_token" value="' + csrf() + '">' +
+                    '<button type="button" class="btn btn-sm btn-danger">BATALKAN</button>';
+                formBaru.querySelector('button').addEventListener('click', function () {
+                    konfirmasi('batalkan-' + res.id, 'Check-in nomor dada ' + res.nomor_dada + ' akan dibatalkan.');
+                });
+                aksi.replaceChild(formBaru, formLama);
             }
 
             const hadir = document.getElementById('rekap-hadir');
@@ -338,27 +352,43 @@
             setTimeout(() => w.print(), 300);
         }
 
-        // ---------- Tabel + notifikasi ----------
-        $(function () {
-            $('#tabel-checkin').DataTable({
+        // ---------- Tabel + notifikasi (jalan setelah jQuery dimuat layout) ----------
+        window.addEventListener('load', function () {
+            document.getElementById('kode-manual').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); kirimManual(); }
+            });
+
+            tabel = $('#example').DataTable({
                 pageLength: 25,
                 ordering: false,
                 language: {
-                    lengthMenu: 'Tampilkan _MENU_ data',
                     search: 'Cari:',
+                    lengthMenu: 'Tampilkan _MENU_ data',
                     info: 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
                     infoEmpty: 'Tidak ada data',
-                    zeroRecords: 'Data tidak ditemukan',
                     emptyTable: 'Belum ada peserta yang lunas dan bernomor dada',
+                    zeroRecords: 'Data tidak ditemukan',
                     paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
                 }
             });
 
             @if (session('success'))
-                Swal.fire({ icon: 'success', title: 'BERHASIL', text: @json(session('success')), showConfirmButton: false, timer: 2000 });
+                Swal.fire({
+                    icon: 'success',
+                    title: 'BERHASIL',
+                    text: @json(session('success')),
+                    showConfirmButton: false,
+                    timer: 2000,
+                });
             @elseif ($errors->any())
-                Swal.fire({ icon: 'error', title: 'GAGAL!', text: @json($errors->first()), showConfirmButton: false, timer: 2500 });
+                Swal.fire({
+                    icon: 'error',
+                    title: 'GAGAL!!!',
+                    text: @json($errors->first()),
+                    showConfirmButton: false,
+                    timer: 2500,
+                });
             @endif
         });
     </script>
-@endpush
+@endsection

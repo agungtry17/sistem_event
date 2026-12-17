@@ -56,7 +56,6 @@
                             <a href="javascript: void(0);" class="has-arrow waves-effect"><i class="feather-book"></i><span>Race Pack</span></a>
                             <ul class="sub-menu" aria-expanded="false">
                                 <li><a href="{{ route('admin-racepack.index') }}" class="{{ request()->routeIs('admin-racepack.*') ? 'active' : '' }}">Pengambilan Race Pack</a></li>
-                                <li><a href="{{ route('admin-checkin.index') }}" class="{{ request()->routeIs('admin-checkin.*') ? 'active' : '' }}">Check-in</a></li>
                                 <li><a href="{{ route('admin-jersey.index') }}" class="{{ request()->routeIs('admin-jersey.*') ? 'active' : '' }}">Jersey</a></li>
                             </ul>
                         </li>
@@ -78,17 +77,6 @@
                                 <li><a href="{{ route('admin-rekap-pendaftar.index') }}" class="{{ request()->routeIs('admin-rekap-pendaftar.*') ? 'active' : '' }}">Rekap Pendaftar</a></li>
                                 <li><a href="{{ route('admin-rekap-pendapatan.index') }}" class="{{ request()->routeIs('admin-rekap-pendapatan.*') ? 'active' : '' }}">Rekap Pendapatan</a></li>
                                 <li><a href="{{ route('admin-export.index') }}" class="{{ request()->routeIs('admin-export.*') ? 'active' : '' }}">Export Data</a></li>
-                            </ul>
-                        </li>
-
-                        <li><a href="{{ route('admin-rundown.index') }}" class="waves-effect {{ request()->routeIs('admin-rundown.*') ? 'active' : '' }}"></i><span>Rundown</span></a></li>
-
-                        <li>
-                            <a href="javascript: void(0);" class="has-arrow waves-effect"><i class="feather-map"></i><span>Rute & Lokasi</span></a>
-                            <ul class="sub-menu" aria-expanded="false">
-                                <li><a href="{{ route('admin-rute.index') }}" class="{{ request()->routeIs('admin-rute.*') ? 'active' : '' }}">Rute Lomba</a></li>
-                                <li><a href="{{ route('admin-startfinish.index') }}" class="{{ request()->routeIs('admin-startfinish') ? 'active' : '' }}">Start / Finish</a></li>
-                                <li><a href="{{ route('admin-waterstation.index') }}" class="{{ request()->routeIs('admin-waterstation.*') ? 'active' : '' }}">Water Station</a></li>
                             </ul>
                         </li>
 

@@ -82,6 +82,7 @@
                                     </td>
                                     <td class="text-nowrap">
                                         <form action="{{ route('admin-berita.destroy', $item->id) }}" method="POST" class="form-delete">
+                                            <a href="{{ route('admin-berita.show', $item->id) }}" class="btn btn-sm btn-primary">LIHAT</a>
                                             <a href="{{ route('admin-berita.edit', $item->id) }}" class="btn btn-sm btn-warning">UBAH</a>
                                             @csrf
                                             @method('DELETE')

@@ -85,8 +85,9 @@
                             <tbody>
                                 @forelse ($kategori as $k)
                                     @php
-                                        $persen = $k->kuota > 0 ? min(100, round($k->total / $k->kuota * 100)) : 0;
-                                        $sisa = max(0, $k->kuota - $k->total);
+                                        $terisi = $k->total - $k->batal;
+                                        $sisa = max(0, $k->kuota - $terisi);
+                                        $persen = $k->kuota > 0 ? min(100, round($terisi / $k->kuota * 100, 1)) : 0;
                                     @endphp
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
@@ -99,10 +100,11 @@
                                         <td>{{ $k->batal }}</td>
                                         <td>{{ $sisa }}</td>
                                         <td>
-                                            <div class="progress" style="height:18px">
+                                            <div class="progress" style="height:8px">
                                                 <div class="progress-bar {{ $persen >= 100 ? 'bg-danger' : 'bg-success' }}"
-                                                    role="progressbar" style="width: {{ $persen }}%">{{ $persen }}%</div>
+                                                    role="progressbar" style="width: {{ $persen > 0 ? max($persen, 2) : 0 }}%"></div>
                                             </div>
+                                            <small class="text-muted">{{ number_format($persen, 1, ',', '.') }}%</small>
                                         </td>
                                     </tr>
                                 @empty

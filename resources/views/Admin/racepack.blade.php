@@ -48,7 +48,7 @@
                 </div>
 
                 <div class="table-responsive">
-                    <table id="tabel-racepack" class="table table-striped table-bordered" style="width:100%">
+                    <table id="example" class="table table-striped table-bordered" style="width:100%">
                         <thead>
                             <tr>
                                 <th>Nomor Dada</th>
@@ -61,11 +61,11 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($pendaftaran as $p)
+                            @forelse ($pendaftaran as $p)
                                 <tr>
                                     <td><b>{{ $p->nomor_dada }}</b></td>
-                                    <td>{{ $p->peserta->nama ?? '-' }}</td>
-                                    <td>{{ $p->kategori->nama ?? '-' }}</td>
+                                    <td>{{ strtoupper($p->peserta->nama ?? '-') }}</td>
+                                    <td>{{ strtoupper($p->kategori->nama ?? '-') }}</td>
                                     <td>{{ $p->peserta->ukuran_jersey ?? '-' }}</td>
                                     <td>
                                         @if ($p->status_racepack === 'sudah')
@@ -95,7 +95,8 @@
                                         @else
                                             <form id="serahkan-{{ $p->id }}" method="POST"
                                                 action="{{ route('admin-racepack.serahkan', $p) }}"
-                                                class="form-inline" onsubmit="return false;">
+                                                class="form-inline"
+                                                onsubmit="event.preventDefault(); this.querySelector('button').click();">
                                                 @csrf
                                                 <input type="text" name="pengambil" class="form-control form-control-sm mr-2"
                                                     maxlength="100" style="width:180px" required
@@ -108,7 +109,9 @@
                                         @endif
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                {{-- dibiarkan kosong: DataTables menampilkan pesan "Belum ada data" --}}
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -116,30 +119,55 @@
             </div>
         </div>
     </main>
-@endsection
 
-@push('scripts')
     <script>
-        $(function () {
-            $('#tabel-racepack').DataTable({
+        function konfirmasi(formId, pesan) {
+            Swal.fire({
+                icon: 'question',
+                title: 'Yakin?',
+                text: pesan,
+                showCancelButton: true,
+                confirmButtonText: 'Ya, lanjutkan',
+                cancelButtonText: 'Batal'
+            }).then(function (hasil) {
+                if (hasil.isConfirmed) {
+                    document.getElementById(formId).submit();
+                }
+            });
+        }
+
+        window.addEventListener('load', function () {
+            $('#example').DataTable({
                 pageLength: 25,
                 ordering: false,
                 language: {
-                    lengthMenu: 'Tampilkan _MENU_ data',
                     search: 'Cari:',
+                    lengthMenu: 'Tampilkan _MENU_ data',
                     info: 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
                     infoEmpty: 'Tidak ada data',
-                    zeroRecords: 'Data tidak ditemukan',
                     emptyTable: 'Belum ada peserta yang lunas dan bernomor dada',
+                    zeroRecords: 'Data tidak ditemukan',
                     paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
                 }
             });
 
             @if (session('success'))
-                Swal.fire({ icon: 'success', title: 'BERHASIL', text: @json(session('success')), showConfirmButton: false, timer: 2000 });
+                Swal.fire({
+                    icon: 'success',
+                    title: 'BERHASIL',
+                    text: @json(session('success')),
+                    showConfirmButton: false,
+                    timer: 2000,
+                });
             @elseif ($errors->any())
-                Swal.fire({ icon: 'error', title: 'GAGAL!', text: @json($errors->first()), showConfirmButton: false, timer: 2500 });
+                Swal.fire({
+                    icon: 'error',
+                    title: 'GAGAL!!!',
+                    text: @json($errors->first()),
+                    showConfirmButton: false,
+                    timer: 2500,
+                });
             @endif
         });
     </script>
-@endpush
+@endsection

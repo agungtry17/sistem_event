@@ -6,14 +6,14 @@
 <main class="page-content">
         <!--breadcrumb-->
         <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
-            <div class="breadcrumb-title pr-3">Event</div>
+            <div class="breadcrumb-title pr-3">Race Pack</div>
             <div class="pl-3">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb mb-0 p-0 bg-transparent">
                         <li class="breadcrumb-item">
                             <a href="{{ route('admin-dashboard') }}"><i class="mdi mdi-home-outline"></i></a>
                         </li>
-                        <li class="breadcrumb-item active" aria-current="page">Kategori Lomba</li>
+                        <li class="breadcrumb-item active" aria-current="page">Jersey</li>
                     </ol>
                 </nav>
             </div>

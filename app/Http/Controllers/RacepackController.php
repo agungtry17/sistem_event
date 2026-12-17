@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\KategoriLomba;
 use App\Models\Pendaftaran;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RacepackController extends Controller
 {

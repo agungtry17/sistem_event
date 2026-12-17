@@ -64,7 +64,7 @@ class SponsorController extends Controller
         $sponsor = Sponsor::findOrFail($id);
         $daftarEvent = Event::latest()->get();
 
-        return view('Admin.sponsoredit', compact('sponsor', 'daftarEvent'));
+        return view('Admin.sponsorupdate', compact('sponsor', 'daftarEvent'));
     }
 
     public function update(Request $request, $id): RedirectResponse

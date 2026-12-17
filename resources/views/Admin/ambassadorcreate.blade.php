@@ -28,35 +28,10 @@
                 <div class="card">
                     <div class="card-body">
                         <h4 class="card-title">Form Pacer / Ambassador</h4>
-                        <p class="card-subtitle mb-4">Data yang tampil di landing page. Kategori dan target waktu hanya diisi untuk Pacer.</p>
+                        <p class="card-subtitle mb-4">Isi data pacer atau ambassador dengan lengkap.</p>
 
                         <form action="{{ route('admin-ambassador.store') }}" method="POST" enctype="multipart/form-data">
                             @csrf
-                            @method('PUT')
-
-                            <div class="form-group">
-                                <label>Foto</label>
-                                <div class="custom-file">
-                                    <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp"
-                                           class="custom-file-input @error('foto') is-invalid @enderror">
-                                    <label class="custom-file-label" id="foto-label" for="foto">{{ $ambassador->foto }}</label>
-                                </div>
-                                @error('foto')
-                                    <div class="text-danger small">{{ $message }}</div>
-                                @enderror
-                                <small class="text-muted">Kosongkan jika foto tidak diganti. Format JPG, PNG, atau WEBP, maksimal 2 MB.</small>
-                                <div><img id="foto-preview" src="{{ asset('storage/ambassador/' . $ambassador->foto) }}" class="rounded mt-2" style="max-width: 300px"></div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="nama">Nama</label>
-                                <input type="text" id="nama" name="nama" value="{{ old('nama') }}" maxlength="100"
-                                       class="form-control @error('nama') is-invalid @enderror"
-                                       placeholder="Contoh: Budi Santoso">
-                                @error('nama')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
 
                             <div class="form-group">
                                 <label for="event_id">Event</label>
@@ -69,6 +44,16 @@
                                     @endforeach
                                 </select>
                                 @error('event_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="form-group">
+                                <label for="nama">Nama</label>
+                                <input type="text" id="nama" name="nama" value="{{ old('nama') }}" maxlength="100"
+                                       class="form-control @error('nama') is-invalid @enderror"
+                                       placeholder="Contoh: Budi Santoso">
+                                @error('nama')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -131,23 +116,13 @@
                                 </div>
                             </div>
 
-                            <div class="form-group">
-                                <label for="bio">Bio</label>
-                                <textarea id="bio" name="bio" rows="3" maxlength="1000"
-                                          class="form-control @error('bio') is-invalid @enderror"
-                                          placeholder="Profil singkat yang tampil di landing page">{{ old('bio') }}</textarea>
-                                @error('bio')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="instagram">Instagram</label>
                                         <input type="text" id="instagram" name="instagram" value="{{ old('instagram') }}" maxlength="31"
                                                class="form-control @error('instagram') is-invalid @enderror"
-                                               placeholder="akun_instagram">
+                                               placeholder="Contoh: akun_instagram">
                                         @error('instagram')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -157,7 +132,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="urutan">Urutan Tampil</label>
-                                        <input type="number" id="urutan" name="urutan" value="{{ old('urutan', 0) }}" min="0"
+                                        <input type="number" min="0" id="urutan" name="urutan" value="{{ old('urutan', 0) }}"
                                                class="form-control @error('urutan') is-invalid @enderror">
                                         @error('urutan')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -165,6 +140,30 @@
                                         <span class="help-block"><small>Angka kecil tampil lebih dulu.</small></span>
                                     </div>
                                 </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="foto">Foto</label>
+                                <div class="custom-file">
+                                    <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp"
+                                           class="custom-file-input @error('foto') is-invalid @enderror">
+                                    <label class="custom-file-label" id="foto-label" for="foto">Pilih file</label>
+                                </div>
+                                @error('foto')
+                                    <div class="text-danger small">{{ $message }}</div>
+                                @enderror
+                                <small class="d-block text-muted">Format JPG, PNG, atau WEBP, maksimal 2 MB.</small>
+                                <img id="foto-preview" class="rounded mt-2 d-none" style="max-width:200px" alt="Pratinjau foto">
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="bio">Bio</label>
+                                <textarea id="bio" name="bio" rows="4" maxlength="1000"
+                                          class="form-control @error('bio') is-invalid @enderror"
+                                          placeholder="Profil singkat yang tampil di landing page">{{ old('bio') }}</textarea>
+                                @error('bio')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <button type="submit" class="btn btn-success waves-effect waves-light">Simpan</button>
@@ -182,7 +181,6 @@
 
 <script>
     window.addEventListener('load', function () {
-        // pratinjau foto
         document.getElementById('foto').addEventListener('change', function () {
             const file = this.files[0];
             if (!file) return;
@@ -192,7 +190,6 @@
             preview.classList.remove('d-none');
         });
 
-        // blok kategori + target waktu hanya untuk pacer, kategori disaring sesuai event
         const selEvent = document.getElementById('event_id');
         const selJenis = document.getElementById('jenis');
         const selKategori = document.getElementById('kategori_id');
