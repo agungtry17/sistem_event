@@ -9,7 +9,7 @@
                                     <a href="#"><img src="{{ asset('landing/img/footer_logo.png') }}" alt="logo"></a>
                                 </div>
                                 <div class="footer-text mb-20">
-                                    <p>The issue with any content strategy is time. Time to sit down and think about what kind of content should be created, time to stop and write, or record, edit and publish, and time to engage with your audience to promote the content you created.</p>
+                                    <p>Temukan jadwal, berita, dan informasi event terbaru dengan lebih mudah bersama eVentes. Tetap terhubung untuk kabar acara pilihan setiap minggunya.</p>
                                 </div>
                                 <div class="footer-social">                                    
                                     <a href="https://www.facebook.com/" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a>

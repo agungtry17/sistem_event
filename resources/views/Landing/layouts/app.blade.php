@@ -11,7 +11,7 @@
         @yield('content')
         <!-- main-area-end -->
         <!-- footer -->
-        @if(!request()->is('kontak'))
+        @if (! request()->routeIs('daftar.create', 'daftar.status', 'kontak'))
             @include('landing.layouts.footer')
         @endif
         <!-- footer-end -->

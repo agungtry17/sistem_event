@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LandingEventController;
+use App\Http\Controllers\LandingBeritaController;
 use App\Http\Controllers\LandingPendaftaranController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\DashboardController;
@@ -79,6 +80,7 @@ Route::post('logout', [AuthController::class, 'logout'])->middleware('auth')->na
 Route::get('/', [HomeController::class, 'index'])->name('Home');
 Route::get('/event', [LandingEventController::class, 'index'])->name('Event');
 Route::get('/event/{slug}', [LandingEventController::class, 'show'])->name('event.show');
+Route::get('/berita', [LandingBeritaController::class, 'index'])->name('berita');
 Route::get('/kontak', function () {return view('landing.kontak');})->name('kontak');
 Route::get('/event/{slug}/daftar/{kategori}', [LandingPendaftaranController::class, 'create'])->name('daftar.create');
 Route::post('/event/{slug}/daftar/{kategori}', [LandingPendaftaranController::class, 'store'])

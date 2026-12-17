@@ -4002,7 +4002,8 @@ p.checkout-coupon input[type="text"] {
     left: auto;
 }
 .bsingle__content {
-    padding: 50px;
+    min-height: 351px;
+    padding: 20px;
     border: 2px solid #dadeff;
 }
 .bsingle__content .meta-info ul {
@@ -4104,7 +4105,7 @@ p.checkout-coupon input[type="text"] {
     line-height: 30px;
 }
 .widget-title {
-    margin-bottom: 40px;
+    margin-bottom: 20px;
 }
 .sidebar-widget .widgettitle,
 .sidebar-widget .widget-title {
@@ -4904,6 +4905,12 @@ cite {
 }
 .pricing-head {
     background: url(../img/pricing-box-bg.png);
+    float: left;
+    width: 100%;
+    padding: 50px 50px 0;
+}
+.pricing-head-2 {
+    background: url(../img/pricing-box-bg-2.png);
     float: left;
     width: 100%;
     padding: 50px 50px 0;
@@ -6224,9 +6231,15 @@ pre cite {
 /* style custom */
 .bsingle__post-thumb img,
 .event-thumb img {
-    height: 230px !important; /* Mengembalikan tinggi otomatis */
-    width: 100% !important; /* Memastikan lebar 100% */
-    object-fit: cover; /* Agar gambar proporsional */
+    height: 525px !important;
+    width: 100% !important;
+    object-fit: cover;
+}
+
+.bsingle__post-thumb-news img {
+    height: 250px !important;
+    width: 100% !important;
+    object-fit: cover;
 }
 
 /* Contact Style */
@@ -6290,4 +6303,9 @@ pre cite {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.bsingle__content-news {
+    min-height: 100px;
+    padding: 10px;
 }
