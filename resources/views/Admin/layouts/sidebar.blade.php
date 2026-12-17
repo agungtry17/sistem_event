@@ -46,7 +46,8 @@
                         <li>
                             <a href="javascript: void(0);" class="has-arrow waves-effect"><i class="feather-book"></i><span>Race Pack</span></a>
                             <ul class="sub-menu" aria-expanded="false">
-                                <li><a href="{{ route('admin-racepack.index') }}" class="{{ request()->routeIs('admin-racepack.*') ? 'active' : '' }}">Pengambilan Race Pack</a></li>
+                                <li><a href="{{ route('admin-racepack.index') }}" class="{{ request()->routeIs('admin-racepack.*') ? 'active' : '' }}">Pengambilan Race Pack</a></li>     
+                                <li><a href="{{ route('admin-checkin.index') }}" class="{{ request()->routeIs('admin-checkin.*') ? 'active' : '' }}">Checkin QR</a></li>
                                 <li><a href="{{ route('admin-jersey.index') }}" class="{{ request()->routeIs('admin-jersey.*') ? 'active' : '' }}">Jersey</a></li>
                             </ul>
                         </li>
@@ -84,7 +85,6 @@
                             <a href="javascript: void(0);" class="has-arrow waves-effect"><i class="mdi mdi-share-variant"></i><span>Pengaturan</span></a>
                             <ul class="sub-menu" aria-expanded="true">
                                 <li><a href="{{ route('admin-pengaturan.index') }}" class="{{ request()->routeIs('admin-pengaturan.*') ? 'active' : '' }}">Info Umum</a></li>
-                                <li><a href="#">Data Rekening</a></li>
                             </ul>
                         </li>
 

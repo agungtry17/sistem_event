@@ -1,9 +1,8 @@
-@extends('landing.layouts.app')
+@extends('Landing.layouts.app')
 
 @section('content')
 @php
-    $tabMap = ['hasil' => 'rute'];
-    $activeTab = $tabMap[request('tab', 'info')] ?? request('tab', 'info');
+    $activeTab = request('tab', 'info');
 @endphp
 <section class="breadcrumb-area pt-120 pb-120" style="background-image:url('{{ asset('storage/eventbanner/' . $event->banner) }}'); background-size:cover;">
     <div class="container">
@@ -15,9 +14,7 @@
             @if(!$event->start_date->isSameDay($event->end_date))
                 - {{ $event->end_date->translatedFormat('d F Y') }}
             @endif
-
         </p>
-            
         <p class="mb-0 text-white">{!! nl2br(e($event->description)) !!}</p>
 
     </div>
@@ -37,12 +34,12 @@
                                 <span>Daftar kategori event</span>
                             </div>
                         </a>
-                        <a class="nav-item nav-link {{ $activeTab === 'rute' ? 'active' : '' }}" id="nav-rute-tab" data-toggle="tab" href="#rute" role="tab" aria-selected="{{ $activeTab === 'rute' ? 'true' : 'false' }}">
+                        <a class="nav-item nav-link {{ $activeTab === 'hasil' ? 'active' : '' }}" id="nav-hasil-tab" data-toggle="tab" href="#hasil" role="tab" aria-selected="{{ $activeTab === 'hasil' ? 'true' : 'false' }}">
                             <img src="{{ asset('landing/img/t-icon.png') }}" alt="img" class="drk-icon">
                             <img src="{{ asset('landing/img/t-w-icon1.png') }}" alt="img" class="lgt-icon">
                             <div class="nav-content">
-                                <strong>Hasil</strong>
-                                <span>Hasil perlombaan</span>
+                                <strong>Hasil Lomba</strong>
+                                <span>Peringkat peserta</span>
                             </div>
                         </a>
                     </div>
@@ -62,9 +59,8 @@
                                             <p class="mb-1">Batas waktu: {{ $k->batas_waktu }}</p>
                                             <p class="mb-1">Usia min. {{ $k->usia_minimum }} tahun</p>
                                             <p class="mb-3">Sisa kuota: {{ $sisa }}</p>
-                
+
                                             @if($event->status === 'published' && $sisa > 0)
-                                                {{-- nanti diganti route pendaftaran --}}
                                                 <a href="{{ route('daftar.create', [$event->slug, $k->id]) }}" class="btn">Daftar</a>
                                             @else
                                                 <button class="btn" disabled>{{ $sisa > 0 ? 'Ditutup' : 'Kuota Penuh' }}</button>
@@ -79,13 +75,13 @@
                     </div>
 
                     {{-- Konten Tab Hasil Lomba --}}
-                    <div class="tab-pane fade {{ $activeTab === 'rute' ? 'show active' : '' }}" id="rute" role="tabpanel" aria-labelledby="nav-rute-tab">
+                    <div class="tab-pane fade {{ $activeTab === 'hasil' ? 'show active' : '' }}" id="hasil" role="tabpanel" aria-labelledby="nav-hasil-tab">
                         @foreach($kategoriList as $kategori)
                             <div class="mb-5">
                                 <h4>Kategori {{ $kategori->nama }}</h4>
-                                
+
                                 @php $hasilList = $hasilLists[$kategori->id] ?? collect(); @endphp
-                                
+
                                 @if($hasilList->isNotEmpty())
                                     <div class="table-responsive">
                                         <table class="table table-borderless table-striped mb-0">
@@ -102,22 +98,15 @@
                                                 @foreach($hasilList as $h)
                                                     @php
                                                         $rank++;
-                                                        $waktu = $h->waktu_tempuh_detik !== null ? 
-                                                            $h->waktu_tempuh_detik : null;
+                                                        $waktu = $h->waktu_tempuh_detik !== null ? $h->waktu_tempuh_detik : null;
                                                         $jam = $waktu !== null ? sprintf('%02d', intdiv($waktu, 3600)) : '00';
                                                         $menit = $waktu !== null ? sprintf('%02d', intdiv($waktu % 3600, 60)) : '00';
                                                         $detik = $waktu !== null ? sprintf('%02d', $waktu % 60) : '00';
                                                     @endphp
                                                     <tr>
-                                                        <td class="text-center font-weight-bold">
-                                                            {{ $rank }}
-                                                        </td>
-                                                        <td class="text-center">
-                                                            {{ $h->pendaftaran->nomor_dada ?: '-' }}
-                                                        </td>
-                                                        <td>
-                                                            {{ $h->pendaftaran->peserta->nama_lengkap ?? '-' }}
-                                                        </td>
+                                                        <td class="text-center font-weight-bold">{{ $rank }}</td>
+                                                        <td class="text-center">{{ $h->pendaftaran->nomor_dada ?: '-' }}</td>
+                                                        <td>{{ $h->pendaftaran->peserta->nama_lengkap ?? '-' }}</td>
                                                         <td class="text-center">
                                                             @if($waktu)
                                                                 <strong>{{ $jam }}:{{ $menit }}:{{ $detik }}</strong>

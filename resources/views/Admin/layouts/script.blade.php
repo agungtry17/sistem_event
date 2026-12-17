@@ -3,6 +3,7 @@
 <script src="{{ asset('assets/js/metismenu.min.js') }}"></script>
 <script src="{{ asset('assets/js/waves.js') }}"></script>
 <script src="{{ asset('assets/js/simplebar.min.js') }}"></script>
+<script src="{{ asset('assets/js/theme.js') }}"></script>
 
 <script src="{{ asset('assets/plugins/jquery-sparkline/jquery.sparkline.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/jquery-knob/jquery.knob.min.js') }}"></script>

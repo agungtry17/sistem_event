@@ -22,11 +22,8 @@ use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\AmbassadorController;
 use App\Http\Controllers\RekapController;
 use App\Http\Controllers\ExportController;
-use App\Http\Controllers\RundownController;
-use App\Http\Controllers\RuteController;
-use App\Http\Controllers\StartFinishController;
-use App\Http\Controllers\WaterStationController;
 use App\Http\Controllers\PengaturanController;
+use App\Http\Controllers\XenditController;
 use App\Http\Controllers\AuthController;
 use App\Http\Middleware\RoleMiddleware;
 
@@ -67,10 +64,6 @@ Route::middleware(['auth', RoleMiddleware::class . ':admin'])->group(function ()
     Route::get('admin-rekap-pendapatan', [RekapController::class, 'pendapatan'])->name('admin-rekap-pendapatan.index');
     Route::get('admin-export', [ExportController::class, 'index'])->name('admin-export.index');
     Route::get('admin-export/{jenis}', [ExportController::class, 'unduh'])->name('admin-export.unduh');
-    Route::resource('admin-rundown', RundownController::class)->except(['show']);
-    Route::resource('admin-rute', RuteController::class)->except(['show']);
-    Route::resource('admin-startfinish', StartFinishController::class)->except(['show']);
-    Route::resource('admin-waterstation', WaterStationController::class)->except(['show']);
     Route::get('admin-pengaturan', [PengaturanController::class, 'index'])->name('admin-pengaturan.index');
     Route::put('admin-pengaturan', [PengaturanController::class, 'update'])->name('admin-pengaturan.update');
     Route::get('admin-dashboard', [DashboardController::class, 'index'])->name('admin-dashboard');
@@ -87,3 +80,6 @@ Route::post('/event/{slug}/daftar/{kategori}', [LandingPendaftaranController::cl
     ->middleware('throttle:10,1')->name('daftar.store');
 Route::get('/pendaftaran/{kode}', [LandingPendaftaranController::class, 'status'])->name('daftar.status');
 Route::post('/pendaftaran/{kode}/bayar', [LandingPendaftaranController::class, 'bayar'])->name('daftar.bayar');
+Route::post('/xendit/{kode}/bayar', [XenditController::class, 'bayar'])->name('xendit.bayar');
+Route::get('/xendit/{kode}/cek', [XenditController::class, 'cek'])->name('xendit.cek');
+Route::post('/xendit/webhook', [XenditController::class, 'webhook']);

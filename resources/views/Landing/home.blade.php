@@ -77,7 +77,7 @@
             <div class="row align-items-center">
                 <div class="col-lg-6">
                     @foreach ([
-                        ['icon_1.png', 'Rute Menantang'],
+                        ['icon_1.png', 'Run & Fun'],
                         ['icon_2.png', 'Race Pack Lengkap'],
                         ['icon_3.png', 'Medali Finisher'],
                         ['icon_4.png', 'Seru Bersama'],
@@ -111,6 +111,62 @@
             </div>
         </div>
     </section>
+    @endif
+
+    @if($ambassadors->isNotEmpty())
+        <section id="ambassador" class="team-area p-relative pt-120 pb-120 fix">
+            <div class="section-t team-t paroller" data-paroller-factor="0.15" data-paroller-factor-lg="0.15" data-paroller-factor-md="0.15" data-paroller-factor-sm="0.15" data-paroller-type="foreground" data-paroller-direction="horizontal"><h2>Ambassador</h2></div>
+            <div class="circal1 item-zoom-inout"></div>
+            <div class="circal2 item-zoom-inout"></div>
+            <div class="circal3 item-zoom-inout"></div>
+            <div class="circal4 item-zoom-inout"></div>
+
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-xl-6 col-lg-8">
+                        <div class="section-title text-center mb-80">
+                            <span class="wow fadeInUp animated" data-animation="fadeInUp animated" data-delay=".2s">Runners</span>
+                            <h2 class="wow fadeInUp animated" data-animation="fadeInUp animated" data-delay=".4s">Ambassador Kami</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row justify-content-center">
+                    @foreach($ambassadors as $a)
+                        @php
+                            $ig = basename(rtrim(strtok(ltrim(trim((string) $a->instagram), '@'), '?') ?: '', '/'));
+                        @endphp
+
+                        <div class="col-lg-3 col-md-6 wow fadeInDown animated" data-animation="fadeInUp animated" data-delay=".2s">
+                            <div class="single-team text-center pt-50 pb-50 mb-30">
+                                <div class="tag">{{ $a->jenis_label }}</div>
+
+                                <div class="team-thumb">
+                                    <img src="{{ asset('storage/ambassador/' . $a->foto) }}" alt="{{ $a->nama }}"
+                                        style="width:140px; height:140px; object-fit:cover; border-radius:50%;">
+                                </div>
+
+                                <div class="team-info">
+                                    <h5>{{ $a->nama }}</h5>
+                                    <p>{{ $a->kategori?->nama ?? $a->jenis_label }}</p>
+                                    <strong>{{ $a->event?->title }}</strong>
+
+                                    @if($ig !== '')
+                                        <div class="team-social pt-15 pb-15 mb-15">
+                                            <a href="https://instagram.com/{{ $ig }}" target="_blank" rel="noopener" aria-label="Instagram {{ $a->nama }}"><i class="fab fa-instagram"></i></a>
+                                        </div>
+                                    @endif
+
+                                    @if($a->pace)
+                                        <span class="d-block">Pace {{ $a->pace }}</span>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
     @endif
 
     {{-- ===== STATISTIK ===== --}}
@@ -266,9 +322,6 @@
         </div>
     </section>
     @endif
-
-    {{-- Bagian Speakers, Sponsors, dan News dari template dihapus sementara.
-         Tambahkan kembali saat menu Konten (Sponsor, Berita, Pacer) sudah dikerjakan. --}}
-
+    
 </main>
 @endsection

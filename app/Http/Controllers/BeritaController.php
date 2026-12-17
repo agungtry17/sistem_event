@@ -13,7 +13,7 @@ class BeritaController extends Controller
     public function show(string $id)
     {
         $berita = Berita::with('event')->findOrFail($id);
-        return view('Admin.berita.show', compact('berita'));
+        return view('Admin.beritashow', compact('berita'));
     }
 
     public function index(Request $request)
@@ -25,14 +25,14 @@ class BeritaController extends Controller
             ->latest()
             ->get();
 
-        return view('Admin.berita', compact('berita', 'daftarEvent'));
+        return view('admin.berita', compact('berita', 'daftarEvent'));
     }
 
     public function create()
     {
         $daftarEvent = Event::latest()->get();
 
-        return view('Admin.beritacreate', compact('daftarEvent'));
+        return view('admin.beritacreate', compact('daftarEvent'));
     }
 
     public function store(Request $request): RedirectResponse

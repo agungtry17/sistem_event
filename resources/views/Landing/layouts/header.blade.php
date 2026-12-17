@@ -5,7 +5,10 @@
                 <div class="row align-items-center">
                     <div class="col-xl-2 col-lg-3">
                         <div class="logo">
-                            <a href="{{ url('/') }}"><img src="{{ asset('landing/img/logo/logo.png') }}" alt="logo"></a>
+                            <a href="{{ url('/') }}" style="display:inline-flex; align-items:center; gap:8px; color:#fff; font-size:28px; font-weight:800; white-space:nowrap;">
+                                <i class="mdi mdi-run" style="font-size:38px; line-height:1;"></i>
+                                <span>LARI<span style="color:#ff007a;">YUK</span></span>
+                            </a>
                         </div>
                     </div>
                     

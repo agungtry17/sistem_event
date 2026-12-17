@@ -25,7 +25,7 @@
 
         <div class="row">
             {{-- Pemindai --}}
-            <div class="col-lg-4">
+            <div class="col-lg-4 order-lg-2">
                 <div class="card">
                     <div class="card-body">
                         <h6 class="mb-3">Pemindai QR</h6>
@@ -51,7 +51,7 @@
             </div>
 
             {{-- Daftar hadir --}}
-            <div class="col-lg-8">
+            <div class="col-lg-8 order-lg-1">
                 <div class="card">
                     <div class="card-body">
 

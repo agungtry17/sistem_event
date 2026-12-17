@@ -38,5 +38,8 @@ class Sponsor extends Model
         return self::TINGKAT[$this->tingkat] ?? $this->tingkat;
     }
 
-    public function event() { return $this->belongsTo(Event::class, 'event_id'); }
+    public function event() 
+    { 
+        return $this->belongsTo(Event::class, 'event_id'); 
+    }
 }

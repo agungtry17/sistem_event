@@ -31,23 +31,15 @@
                 <div class="alert alert-danger">Pembayaran ditolak: {{ $terakhir->catatan_admin }}</div>
             @endif
 
-            <h4 class="mt-4">Pembayaran</h4>
-            <p>Transfer <strong>{{ $pendaftaran->kategori->biaya_rupiah }}</strong> ke:<br>
-               {{-- ASUMSI: ganti dengan rekening asli atau ambil dari Pengaturan > Info Umum --}}
-               <strong>Bank BCA 1234567890 a.n. Panitia Palembang Run</strong></p>
+            @if($pendaftaran->status_bayar === 'menunggu' && $pendaftaran->kategori->biaya > 0)
+                <h4 class="mt-4">Bayar Online</h4>
+                <p>QRIS, Virtual Account, atau E-Wallet. Status otomatis lunas setelah pembayaran terkonfirmasi.</p>
+                <form method="POST" action="{{ route('xendit.bayar', $pendaftaran->kode_checkin) }}">
+                    @csrf
+                    <button type="submit" class="btn">Bayar Online</button>
+                </form>
+            @endif
 
-            <form method="POST" action="{{ route('daftar.bayar', $pendaftaran->kode_checkin) }}" enctype="multipart/form-data">
-                @csrf
-                <div class="row">
-                    <div class="col-md-4 form-group"><label>Nama Pengirim</label>
-                        <input type="text" name="nama_pengirim" class="form-control" value="{{ old('nama_pengirim') }}" required></div>
-                    <div class="col-md-4 form-group"><label>Tanggal Bayar</label>
-                        <input type="date" name="tanggal_bayar" class="form-control" value="{{ old('tanggal_bayar') }}" required></div>
-                    <div class="col-md-4 form-group"><label>Bukti Transfer (JPG/PNG, maks 2 MB)</label>
-                        <input type="file" name="bukti" class="form-control" required></div>
-                </div>
-                <button type="submit" class="btn">Kirim Bukti</button>
-            </form>
         @endif
     </div>
 </section>
